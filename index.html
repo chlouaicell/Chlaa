@@ -27,6 +27,15 @@
 @keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.dots span{animation:none}}
 #side{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+#quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+form .ic{padding:6px 5px}
+#camBox{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#vid{flex:1;min-height:0;width:100%;object-fit:contain}
+#camBar{display:flex;justify-content:space-around;align-items:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#000}
+#camBar button{background:#222;color:#fff;border:1px solid #444;border-radius:12px;padding:10px 16px}
+#camBar #camShot{width:68px;height:68px;border-radius:50%;background:#fff;border:5px solid #999;font-size:0}
+#camErr{color:#ffb4a8;text-align:center;padding:8px 16px;margin:0}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:17px/1.7 "Tajawal",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -56,7 +65,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .chip{display:block;width:100%;margin:6px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:right;font-size:15px}
 #preview{padding:0 14px}
 #preview img{height:64px;border-radius:10px;vertical-align:middle}
-#preview button{background:var(--panel);border:1px solid var(--line);border-radius:50%;width:26px;height:26px;margin-inline-start:6px}
+#preview #rm{background:var(--panel);border:1px solid var(--line);border-radius:50%;width:26px;height:26px;margin-inline-start:6px}
 form{display:flex;gap:4px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line)}
 textarea{flex:1;min-width:0;resize:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font:inherit;max-height:120px}
 #send{background:var(--accent);color:var(--ink);border:0;border-radius:14px;padding:9px 14px;font-weight:700}
@@ -90,20 +99,25 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
   <div><button class="ic" id="newChat" aria-label="محادثة جديدة">＋</button><button class="ic" id="cfg" aria-label="الإعدادات">⚙</button></div>
 </header>
 <div id="scrim"></div>
-<aside id="drawer"><h2>محادثاتك</h2><div id="list"></div><div id="side"><button class="chip" id="install" hidden>📲 ثبّت chla كتطبيق على جوالك</button><button class="chip" id="shareSite">💬 شارك chla مع أصدقائك</button></div></aside>
+<aside id="drawer"><h2>محادثاتك</h2><div id="list"></div><div id="side"><button class="chip" id="install" hidden>📲 ثبّت chla كتطبيق على جوالك</button><button class="chip" id="export">📄 تصدير المحادثة كملف نصي</button><button class="chip" id="shareSite">💬 شارك chla مع أصدقائك</button></div></aside>
 <main id="chat" role="log" aria-live="polite"></main>
 <div id="preview"></div>
 <form id="form">
   <button type="button" class="ic" id="attach" aria-label="إرفاق صورة">📎</button>
+  <button type="button" class="ic" id="cam" aria-label="الكاميرا">📷</button>
   <button type="button" class="ic" id="mic" aria-label="إملاء صوتي">🎤</button>
   <textarea id="input" rows="1" placeholder="اكتب رسالتك" aria-label="رسالتك"></textarea>
   <button id="send" type="submit">إرسال</button>
 </form>
 <input type="file" id="file" accept="image/*" hidden>
+<div id="camBox" hidden><video id="vid" autoplay playsinline muted></video><p id="camErr"></p><div id="camBar"><button type="button" id="camClose">إغلاق</button><button type="button" id="camShot" aria-label="التقاط صورة">●</button><button type="button" id="camFlip">قلب الكاميرا</button></div></div>
 <dialog id="settings">
   <h2>الإعدادات</h2>
   <p id="cfgTxt"></p>
   <input id="key" type="password" placeholder="AIza..." autocomplete="off">
+  <p style="margin:12px 0 4px">تعليمات خاصة لـ chla (اختياري):</p>
+  <textarea id="mine" rows="3" style="width:100%" placeholder="مثال: خاطبني باللهجة الجزائرية واختصر إجاباتك"></textarea>
+  <div class="row"><button id="vl">لغة الإملاء الصوتي</button></div>
   <div class="row"><button id="theme">تبديل المظهر: فاتح / داكن</button></div>
   <div class="row"><button id="wipe">مسح كل المحادثات</button><button class="ok" id="saveKey">حفظ</button></div>
 </dialog>
@@ -119,6 +133,10 @@ const $ = id => document.getElementById(id);
 
 let db = {list: [], cur: null}, pending = null, busy = false, ctrl = null;
 try { const d = JSON.parse(localStorage.getItem("chla_db")); if (d && d.list) db = d; } catch (e) {}
+const lsGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const vlang = () => lsGet("chla_vl") || "ar-SA";
+const sysText = () => SYSTEM + (lsGet("chla_mine") ? "\nتعليمات المستخدم الخاصة: " + lsGet("chla_mine") : "");
+let rec = null;
 const getKey = () => { try { return localStorage.getItem("chla_key") || ""; } catch (e) { return ""; } };
 const strip = m => ({role: m.role, parts: m.parts.map(p => p.inlineData ? {text: "[صورة]"} : p)});
 const save = () => { try { localStorage.setItem("chla_db", JSON.stringify({cur: db.cur, list: db.list.map(c => ({id: c.id, title: c.title, msgs: c.msgs.map(strip)}))})); } catch (e) {} };
@@ -249,7 +267,7 @@ async function sendMsg(text) {
     const headers = {"Content-Type": "application/json"};
     let url = WORKER_URL;
     if (key) { url = GEM + "?alt=sse"; headers["x-goog-api-key"] = key; }
-    const r = await fetch(url, {method: "POST", headers, signal: ctrl.signal, body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM}]}, contents: c.msgs.slice(-19)})});
+    const r = await fetch(url, {method: "POST", headers, signal: ctrl.signal, body: JSON.stringify({systemInstruction: {parts: [{text: sysText()}]}, contents: c.msgs.slice(-19)})});
     if (!r.ok) { let m = "خطأ " + r.status; try { m = JSON.parse(await r.text()).error.message; } catch (e) {} throw new Error(m); }
     const rd = r.body.getReader(), dec = new TextDecoder();
     let buf = "";
@@ -295,10 +313,10 @@ function openCfg() {
   $("cfgTxt").textContent = WORKER_URL
     ? "اختياري: يعمل chla بدون أي إعداد. إن كان لديك مفتاح Gemini خاص يمكنك لصقه هنا لاستخدامه بدل الخادم."
     : "الصق مفتاح Gemini من aistudio.google.com. يُحفظ داخل متصفحك فقط.";
-  $("key").value = getKey(); $("settings").showModal();
+  $("key").value = getKey(); $("mine").value = lsGet("chla_mine"); $("vl").textContent = "لغة الإملاء الصوتي: " + (vlang() === "ar-SA" ? "العربية" : "English"); $("settings").showModal();
 }
 $("cfg").onclick = openCfg;
-$("saveKey").onclick = () => { try { localStorage.setItem("chla_key", $("key").value.trim()); } catch (e) {} $("settings").close(); };
+$("saveKey").onclick = () => { try { localStorage.setItem("chla_key", $("key").value.trim()); localStorage.setItem("chla_mine", $("mine").value.trim()); } catch (e) {} $("settings").close(); };
 $("wipe").onclick = () => { db = {list: [], cur: null}; save(); $("settings").close(); render(); };
 
 // الصور
@@ -310,10 +328,7 @@ function loadBlob(f) {
     const s = Math.min(1, 1024 / Math.max(img.width, img.height));
     const cv = document.createElement("canvas"); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
     cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-    const u = cv.toDataURL("image/jpeg", .85);
-    pending = {mimeType: "image/jpeg", data: u.split(",")[1]};
-    $("preview").innerHTML = '<img alt="معاينة" src="' + u + '"><button type="button" id="rm" aria-label="إزالة الصورة">×</button>';
-    $("rm").onclick = () => { pending = null; $("preview").innerHTML = ""; };
+    setPending(cv.toDataURL("image/jpeg", .85));
   };
   img.src = URL.createObjectURL(f);
 }
@@ -321,7 +336,7 @@ function loadBlob(f) {
 // الإملاء الصوتي
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SR) { $("mic").hidden = true; } else {
-  const rec = new SR(); rec.lang = "ar-SA"; rec.interimResults = true;
+  rec = new SR(); rec.lang = vlang(); rec.interimResults = true;
   rec.onresult = e => { $("input").value = Array.from(e.results).map(r => r[0].transcript).join(""); autosize(); };
   rec.onend = () => $("mic").classList.remove("on");
   $("mic").onclick = () => {
@@ -362,6 +377,57 @@ function applyTheme(t) {
 }
 try { applyTheme(localStorage.getItem("chla_theme") || "dark"); } catch (e) {}
 $("theme").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; applyTheme(t); try { localStorage.setItem("chla_theme", t); } catch (e) {} };
+
+// الصورة المعلّقة وإجراءات سريعة
+const QUICK = ["اشرح الصورة", "استخرج النص منها", "ترجم النص في الصورة", "ماذا أفعل هنا؟"];
+function setPending(u) {
+  pending = {mimeType: "image/jpeg", data: u.split(",")[1]};
+  const p = $("preview");
+  p.innerHTML = '<img alt="معاينة" src="' + u + '"><button type="button" id="rm" aria-label="إزالة الصورة">×</button><div id="quick"></div>';
+  $("rm").onclick = () => { pending = null; p.innerHTML = ""; };
+  QUICK.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.className = "q"; b.textContent = t; b.onclick = () => sendMsg(t); $("quick").appendChild(b); });
+}
+
+// الكاميرا
+let stream = null, facing = "environment";
+function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+async function startCam() {
+  stopCam(); $("camErr").textContent = "";
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: facing}}, audio: false});
+    $("vid").srcObject = stream;
+  } catch (e) {
+    $("camErr").textContent = e && e.name === "NotAllowedError" ? "لم تسمح للموقع باستخدام الكاميرا. فعّل الإذن من إعدادات الموقع في المتصفح." : "تعذّر تشغيل الكاميرا على هذا الجهاز.";
+  }
+}
+$("cam").onclick = () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { addErr("الكاميرا غير مدعومة في هذا المتصفح."); return; }
+  $("camBox").hidden = false; startCam();
+};
+$("camClose").onclick = () => { stopCam(); $("camBox").hidden = true; };
+$("camFlip").onclick = () => { facing = facing === "environment" ? "user" : "environment"; startCam(); };
+$("camShot").onclick = () => {
+  const v = $("vid"); if (!v.videoWidth) return;
+  const k = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight));
+  const cv = document.createElement("canvas"); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
+  cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
+  setPending(cv.toDataURL("image/jpeg", .85));
+  stopCam(); $("camBox").hidden = true;
+};
+
+// تصدير المحادثة ولغة الإملاء
+$("export").onclick = () => {
+  const c = cur(); if (!c || !c.msgs.length) return;
+  const t = c.msgs.map(m => (m.role === "user" ? "أنا: " : "chla: ") + m.parts.map(p => p.text || "[صورة]").join(" ")).join("\n\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([t], {type: "text/plain;charset=utf-8"})); a.download = "chla-chat.txt"; a.click();
+};
+$("vl").onclick = () => {
+  const n = vlang() === "ar-SA" ? "en-US" : "ar-SA";
+  try { localStorage.setItem("chla_vl", n); } catch (e) {}
+  if (rec) rec.lang = n;
+  $("vl").textContent = "لغة الإملاء الصوتي: " + (n === "ar-SA" ? "العربية" : "English");
+};
 
 render();
 </script>
