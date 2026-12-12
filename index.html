@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>chla | مساعد ذكاء اصطناعي مجاني بالعربية</title>
-<meta name="description" content="chla مساعد ذكاء اصطناعي مجاني باللغة العربية. اسأل، لخّص، ترجم، اكتب، وارفع صورة أو لقطة شاشة ليساعدك بها. بدون تسجيل.">
+<title>louai ai | مساعد ذكاء اصطناعي مجاني بالعربية</title>
+<meta name="description" content="louai ai مساعد ذكاء اصطناعي مجاني باللغة العربية. اسأل، لخّص، ترجم، اكتب، وارفع صورة أو لقطة شاشة ليساعدك بها. بدون تسجيل.">
 <link rel="canonical" href="https://chlouaicell.github.io/Chlaa/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="chla — مساعد ذكاء اصطناعي مجاني بالعربية">
+<meta property="og:title" content="louai ai — مساعد ذكاء اصطناعي مجاني بالعربية">
 <meta property="og:description" content="اسأل، لخّص، ترجم، واكتب. ارفع صورة أو لقطة شاشة وسيساعدك. مجاني وبدون تسجيل.">
 <meta property="og:url" content="https://chlouaicell.github.io/Chlaa/">
 <meta property="og:image" content="https://chlouaicell.github.io/Chlaa/icon-512.png">
@@ -15,13 +15,13 @@
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0e2a33">
+<meta name="theme-color" content="#070b1a">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-:root{--bg:#0e2a33;--panel:#15363f;--line:#27505b;--text:#f3ebdd;--muted:#9fb8bd;--accent:#ffc857;--ink:#2a1f00;--user:#1f4a55}
+:root{--bg:#070b1a;--solid:#10162b;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--text:#eaf0ff;--muted:#93a0c4;--accent:#5eead4;--ink:#07102a;--user:rgba(124,92,255,.30);--grad:linear-gradient(135deg,#5eead4,#8b7bff);--aurora:radial-gradient(60% 38% at 88% 0%,rgba(124,92,255,.38),transparent 70%),radial-gradient(48% 34% at 0% 32%,rgba(25,211,197,.22),transparent 70%),radial-gradient(60% 40% at 82% 100%,rgba(255,95,162,.16),transparent 70%)}
 [hidden]{display:none!important}
-:root[data-theme=light]{--bg:#f6f1e7;--panel:#fffaf0;--line:#dccfb8;--text:#1d2b30;--muted:#6b7b80;--accent:#d99a00;--ink:#2a1f00;--user:#efe3c8}
+:root[data-theme=light]{--bg:#f3f5ff;--solid:#ffffff;--panel:rgba(255,255,255,.78);--line:rgba(20,30,80,.14);--text:#101733;--muted:#5a6591;--accent:#0b8f8a;--ink:#ffffff;--user:rgba(91,61,245,.14);--grad:linear-gradient(135deg,#0b8f8a,#5b3df5);--aurora:radial-gradient(60% 38% at 88% 0%,rgba(124,92,255,.22),transparent 70%),radial-gradient(48% 34% at 0% 32%,rgba(25,211,197,.20),transparent 70%)}
 .dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
 .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
 @keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
@@ -41,7 +41,7 @@ form .ic{padding:6px 5px}
 #stFrame{flex:1;min-height:0;width:100%;border:0;background:#000}
 #stLog{padding:6px 14px;color:var(--muted);font-size:14px;max-height:84px;overflow-y:auto}
 .ovin{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
-#stGo{background:var(--accent);color:var(--ink);border:0;border-radius:14px;padding:0 16px;font-weight:700}
+#stGo{border:0;border-radius:14px;padding:0 16px;font-weight:700}
 #phWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}
 #phCv{max-width:100%;max-height:100%}
 #phCtl{padding:8px 12px;border-top:1px solid var(--line);max-height:46%;overflow-y:auto}
@@ -50,12 +50,25 @@ form .ic{padding:6px 5px}
 .rowp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .rowp button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:14px}
 .feat{display:flex;gap:8px}.feat .chip{width:auto;flex:1}
+h1{font-family:"Space Grotesk","Tajawal",sans-serif;font-weight:700;letter-spacing:.01em}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+header,form{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(8,12,30,.35)}
+:root[data-theme=light] header,:root[data-theme=light] form{background:rgba(255,255,255,.55)}
+.bot{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.me{border:1px solid rgba(139,123,255,.35)}
+#send,#stGo{background:var(--grad);color:var(--ink);box-shadow:0 6px 20px rgba(124,92,255,.35)}
+#drawer,dialog{background:var(--solid)}
+.chip{transition:border-color .15s,transform .15s}.chip:active{transform:scale(.98);border-color:var(--accent)}
+#empty b{font-size:28px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#empty::before{content:"";display:block;width:78px;height:78px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff6,transparent 40%),var(--grad);box-shadow:0 0 44px rgba(124,92,255,.55),0 0 90px rgba(94,234,212,.25);animation:orb 5s ease-in-out infinite}
+@keyframes orb{50%{transform:translateY(-6px) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){#empty::before{animation:none}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--text);font:17px/1.7 "Tajawal",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--aurora),var(--bg);color:var(--text);font:17px/1.7 "Tajawal",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:28px;letter-spacing:.04em;direction:ltr}
-h1 span{color:var(--accent)}
+
 button{font:inherit;cursor:pointer;color:inherit}
 .ic{background:none;border:0;font-size:22px;padding:6px 10px;border-radius:10px}
 .ic:active{background:var(--panel)}
@@ -64,8 +77,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .me{align-self:flex-start;background:var(--user);white-space:pre-wrap}
 .bot{align-self:flex-end;background:var(--panel);border:1px solid var(--line)}
 .b{white-space:pre-wrap}
-.bot pre{direction:ltr;text-align:left;background:#0a1d24;padding:10px;border-radius:10px;overflow-x:auto;font-size:14px;line-height:1.5;white-space:pre;margin:6px 0}
-.bot code{direction:ltr;unicode-bidi:isolate;background:#0a1d24;padding:1px 5px;border-radius:5px;font-size:.9em}
+.bot pre{direction:ltr;text-align:left;background:rgba(2,6,20,.55);padding:10px;border-radius:10px;overflow-x:auto;font-size:14px;line-height:1.5;white-space:pre;margin:6px 0}
+.bot code{direction:ltr;unicode-bidi:isolate;background:rgba(2,6,20,.55);padding:1px 5px;border-radius:5px;font-size:.9em}
 .bot pre code{padding:0;background:none}
 .bot h3{margin:.3em 0;font-size:1.05em}
 .bot a{color:var(--accent)}
@@ -82,7 +95,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 #preview #rm{background:var(--panel);border:1px solid var(--line);border-radius:50%;width:26px;height:26px;margin-inline-start:6px}
 form{display:flex;gap:4px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line)}
 textarea{flex:1;min-width:0;resize:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font:inherit;max-height:120px}
-#send{background:var(--accent);color:var(--ink);border:0;border-radius:14px;padding:9px 14px;font-weight:700}
+#send{border:0;border-radius:14px;padding:9px 14px;font-weight:700}
 #send:disabled{opacity:.5}
 #mic.on{background:#b3392b}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -102,18 +115,18 @@ dialog p{color:var(--muted);line-height:1.7;margin:0 0 12px;font-size:15px}
 input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;direction:ltr;text-align:left}
 .row{display:flex;gap:8px;margin-top:14px}
 .row button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:none}
-.row .ok{background:var(--accent);color:var(--ink);border:0;font-weight:700}
+.row .ok{background:var(--grad);color:var(--ink);border:0;font-weight:700}
 @media (prefers-reduced-motion:reduce){#drawer{transition:none}}
 </style>
 </head>
 <body>
 <header>
   <button class="ic" id="menu" aria-label="المحادثات">☰</button>
-  <h1>chl<span>a</span></h1>
+  <h1>louai <span>ai</span></h1>
   <div><button class="ic" id="newChat" aria-label="محادثة جديدة">＋</button><button class="ic" id="cfg" aria-label="الإعدادات">⚙</button></div>
 </header>
 <div id="scrim"></div>
-<aside id="drawer"><h2>محادثاتك</h2><div id="list"></div><div id="side"><button class="chip" id="openStudio">🎮 استوديو الألعاب</button><button class="chip" id="openPhoto">🖼 محرر الصور</button><button class="chip" id="install" hidden>📲 ثبّت chla كتطبيق على جوالك</button><button class="chip" id="export">📄 تصدير المحادثة كملف نصي</button><button class="chip" id="shareSite">💬 شارك chla مع أصدقائك</button></div></aside>
+<aside id="drawer"><h2>محادثاتك</h2><div id="list"></div><div id="side"><button class="chip" id="openStudio">🎮 استوديو الألعاب</button><button class="chip" id="openPhoto">🖼 محرر الصور</button><button class="chip" id="install" hidden>📲 ثبّت louai ai كتطبيق على جوالك</button><button class="chip" id="export">📄 تصدير المحادثة كملف نصي</button><button class="chip" id="shareSite">💬 شارك louai ai مع أصدقائك</button></div></aside>
 <main id="chat" role="log" aria-live="polite"></main>
 <div id="preview"></div>
 <form id="form">
@@ -148,7 +161,7 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
   <h2>الإعدادات</h2>
   <p id="cfgTxt"></p>
   <input id="key" type="password" placeholder="AIza..." autocomplete="off">
-  <p style="margin:12px 0 4px">تعليمات خاصة لـ chla (اختياري):</p>
+  <p style="margin:12px 0 4px">تعليمات خاصة لـ louai ai (اختياري):</p>
   <textarea id="mine" rows="3" style="width:100%" placeholder="مثال: خاطبني باللهجة الجزائرية واختصر إجاباتك"></textarea>
   <div class="row"><button id="vl">لغة الإملاء الصوتي</button></div>
   <div class="row"><button id="theme">تبديل المظهر: فاتح / داكن</button></div>
@@ -160,7 +173,7 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
 const WORKER_URL = "https://round-king-46d2.chlouai108.workers.dev";
 const MODEL = "gemini-flash-lite-latest";
 const GEM = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":streamGenerateContent";
-const SYSTEM = "أنت chla، مساعد ذكاء اصطناعي ودود وذكي. أجب بنفس لغة المستخدم بوضوح واختصار، واستخدم تنسيق Markdown البسيط عند الحاجة. إذا أرسل المستخدم لقطة شاشة أو صورة فاشرح باختصار ما تراه فيها ثم ساعده خطوة بخطوة بحسب سؤاله، وإن كانت الصورة غير واضحة فاطلب توضيحاً.";
+const SYSTEM = "أنت louai ai، مساعد ذكاء اصطناعي ودود وذكي. أجب بنفس لغة المستخدم بوضوح واختصار، واستخدم تنسيق Markdown البسيط عند الحاجة. إذا أرسل المستخدم لقطة شاشة أو صورة فاشرح باختصار ما تراه فيها ثم ساعده خطوة بخطوة بحسب سؤاله، وإن كانت الصورة غير واضحة فاطلب توضيحاً.";
 const SUG = ["لخّص لي نصاً طويلاً في نقاط قصيرة", "ترجم لي جملة إلى الإنجليزية", "اكتب لي رسالة رسمية مهذبة", "ساعدني أتعلم البرمجة من الصفر", "اقترح لي أفكار مشاريع صغيرة", "اشرح لي فكرة صعبة ببساطة"];
 const $ = id => document.getElementById(id);
 
@@ -221,7 +234,7 @@ function addTools(d, text, last) {
   t.innerHTML = "<button>نسخ</button><button>استماع</button>";
   t.children[0].onclick = e => { navigator.clipboard.writeText(text).then(() => { e.target.textContent = "تم النسخ"; setTimeout(() => e.target.textContent = "نسخ", 1500); }).catch(() => {}); };
   t.children[1].onclick = () => speak(text);
-  if (navigator.share) { const sh = document.createElement("button"); sh.textContent = "مشاركة"; sh.onclick = () => navigator.share({text: text + "\n\n— chla: " + location.origin + location.pathname}).catch(() => {}); t.appendChild(sh); }
+  if (navigator.share) { const sh = document.createElement("button"); sh.textContent = "مشاركة"; sh.onclick = () => navigator.share({text: text + "\n\n— louai ai: " + location.origin + location.pathname}).catch(() => {}); t.appendChild(sh); }
   if (last) { const g = document.createElement("button"); g.textContent = "إعادة"; g.onclick = regen; t.appendChild(g); }
   d.appendChild(t);
 }
@@ -231,7 +244,7 @@ function render() {
   const ch = $("chat"); ch.innerHTML = "";
   const c = cur();
   if (!c || !c.msgs.length) {
-    ch.innerHTML = '<div id="empty"><b>أهلاً، أنا chla</b><p>اسألني أي شيء، أو جرّب:</p><div class="feat"><button type="button" class="chip" id="fStudio">🎮 اصنع لعبة</button><button type="button" class="chip" id="fPhoto">🖼 حرّر صورة</button></div><button type="button" class="chip" id="install2" hidden>📲 ثبّت التطبيق على جوالك</button></div>';
+    ch.innerHTML = '<div id="empty"><b>أهلاً، أنا louai ai</b><p>اسألني أي شيء، أو جرّب:</p><div class="feat"><button type="button" class="chip" id="fStudio">🎮 اصنع لعبة</button><button type="button" class="chip" id="fPhoto">🖼 حرّر صورة</button></div><button type="button" class="chip" id="install2" hidden>📲 ثبّت التطبيق على جوالك</button></div>';
     $("fStudio").onclick = () => openOv("studio"); $("fPhoto").onclick = () => openOv("photo");
     $("install2").hidden = !dip; $("install2").onclick = () => $("install").click();
     SUG.forEach(t => { const b = document.createElement("button"); b.className = "chip"; b.textContent = t; b.onclick = () => sendMsg(t); $("empty").appendChild(b); });
@@ -346,7 +359,7 @@ $("newChat").onclick = () => { db.cur = null; save(); document.body.classList.re
 // الإعدادات
 function openCfg() {
   $("cfgTxt").textContent = WORKER_URL
-    ? "اختياري: يعمل chla بدون أي إعداد. إن كان لديك مفتاح Gemini خاص يمكنك لصقه هنا لاستخدامه بدل الخادم."
+    ? "اختياري: يعمل louai ai بدون أي إعداد. إن كان لديك مفتاح Gemini خاص يمكنك لصقه هنا لاستخدامه بدل الخادم."
     : "الصق مفتاح Gemini من aistudio.google.com. يُحفظ داخل متصفحك فقط.";
   $("key").value = getKey(); $("mine").value = lsGet("chla_mine"); $("vl").textContent = "لغة الإملاء الصوتي: " + (vlang() === "ar-SA" ? "العربية" : "English"); $("settings").showModal();
 }
@@ -402,13 +415,13 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); dip = 
 window.addEventListener("appinstalled", () => { $("install").hidden = true; });
 $("install").onclick = async () => { if (!dip) return; dip.prompt(); await dip.userChoice; dip = null; $("install").hidden = true; };
 $("shareSite").onclick = () => {
-  const d = {title: "chla", text: "جرّب chla، مساعد ذكاء اصطناعي مجاني بالعربية", url: location.origin + location.pathname};
+  const d = {title: "louai ai", text: "جرّب louai ai، مساعد ذكاء اصطناعي مجاني بالعربية", url: location.origin + location.pathname};
   if (navigator.share) navigator.share(d).catch(() => {});
   else navigator.clipboard.writeText(d.url).then(() => alert("تم نسخ الرابط")).catch(() => {});
 };
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "light" ? "#f6f1e7" : "#0e2a33";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "light" ? "#f3f5ff" : "#070b1a";
 }
 try { applyTheme(localStorage.getItem("chla_theme") || "dark"); } catch (e) {}
 $("theme").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; applyTheme(t); try { localStorage.setItem("chla_theme", t); } catch (e) {} };
@@ -454,9 +467,9 @@ $("camShot").onclick = () => {
 // تصدير المحادثة ولغة الإملاء
 $("export").onclick = () => {
   const c = cur(); if (!c || !c.msgs.length) return;
-  const t = c.msgs.map(m => (m.role === "user" ? "أنا: " : "chla: ") + m.parts.map(p => p.text || "[صورة]").join(" ")).join("\n\n");
+  const t = c.msgs.map(m => (m.role === "user" ? "أنا: " : "louai ai: ") + m.parts.map(p => p.text || "[صورة]").join(" ")).join("\n\n");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([t], {type: "text/plain;charset=utf-8"})); a.download = "chla-chat.txt"; a.click();
+  a.href = URL.createObjectURL(new Blob([t], {type: "text/plain;charset=utf-8"})); a.download = "louai-ai-chat.txt"; a.click();
 };
 $("vl").onclick = () => {
   const n = vlang() === "ar-SA" ? "en-US" : "ar-SA";
@@ -558,7 +571,7 @@ $("phTxt").onclick = () => {
   x.font = "bold " + fs + "px Tajawal, sans-serif"; x.textAlign = "center"; x.lineWidth = fs / 8; x.strokeStyle = "#000"; x.fillStyle = "#fff";
   x.strokeText(t, base.width / 2, base.height * 0.9); x.fillText(t, base.width / 2, base.height * 0.9); phDraw();
 };
-$("phSave").onclick = () => { if (!base) return; $("phCv").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "chla-photo.jpg"; a.click(); }, "image/jpeg", .92); };
+$("phSave").onclick = () => { if (!base) return; $("phCv").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "louai-photo.jpg"; a.click(); }, "image/jpeg", .92); };
 $("phSend").onclick = () => { if (!base) return; setPending($("phCv").toDataURL("image/jpeg", .85)); $("photo").hidden = true; };
 $("phAI").onclick = async () => {
   if (!base) return; const b = $("phAI"); b.textContent = "جارٍ التحليل...";

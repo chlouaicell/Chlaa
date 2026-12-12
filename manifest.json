@@ -1,11 +1,11 @@
 {
-  "name": "chla",
-  "short_name": "chla",
+  "name": "louai ai",
+  "short_name": "louai ai",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0e2a33",
-  "theme_color": "#0e2a33",
+  "background_color": "#070b1a",
+  "theme_color": "#070b1a",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
@@ -40,7 +40,7 @@
       ]
     }
   },
-  "description": "مساعد ذكاء اصطناعي مجاني بالعربية: اسأل، لخّص، ترجم، واكتب، وارفع صورة أو لقطة شاشة ليساعدك.",
+  "description": "louai ai: مساعد ذكاء اصطناعي مجاني بالعربية. اسأل، لخّص، ترجم، اصنع ألعاباً وحرّر صورك.",
   "categories": [
     "productivity",
     "education"
