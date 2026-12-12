@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>chla</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e2a33">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#0e2a33;--panel:#15363f;--line:#27505b;--text:#f3ebdd;--muted:#9fb8bd;--accent:#ffc857;--accent-ink:#2a1f00;--user:#1f4a55}
@@ -75,6 +78,7 @@ var send = document.getElementById("send");
 var dlg = document.getElementById("settings");
 var keyInput = document.getElementById("key");
 var chatHistory = [];
+function saveChat(){ try { localStorage.setItem("chla_chat", JSON.stringify(chatHistory)); } catch(e){} }
 
 function getKey(){ try { return localStorage.getItem("chla_key") || ""; } catch(e){ return ""; } }
 function setKey(v){ try { localStorage.setItem("chla_key", v); } catch(e){} }
@@ -92,9 +96,20 @@ function addErr(text){
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
 }
 
+
+try {
+  var saved = JSON.parse(localStorage.getItem("chla_chat") || "[]");
+  if (Array.isArray(saved)) {
+    chatHistory = saved;
+    saved.forEach(function(m){ add(m.role === "user" ? "me" : "bot", m.parts[0].text); });
+  }
+} catch(e){ chatHistory = []; }
+
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }
+
 document.getElementById("openSettings").onclick = function(){ keyInput.value = getKey(); dlg.showModal(); };
 document.getElementById("saveKey").onclick = function(){ setKey(keyInput.value.trim()); dlg.close(); };
-document.getElementById("clearChat").onclick = function(){ chatHistory = []; chat.innerHTML = ""; dlg.close(); };
+document.getElementById("clearChat").onclick = function(){ chatHistory = []; saveChat(); chat.innerHTML = ""; dlg.close(); };
 
 input.addEventListener("input", function(){ input.style.height = "auto"; input.style.height = input.scrollHeight + "px"; });
 
@@ -118,7 +133,7 @@ form.addEventListener("submit", async function(ev){
     if (!r.ok) throw new Error((data.error && data.error.message) || "خطأ غير معروف");
     var reply = data.candidates[0].content.parts.map(function(p){ return p.text || ""; }).join("");
     wait.textContent = reply;
-    chatHistory.push({role:"model", parts:[{text:reply}]});
+    chatHistory.push({role:"model", parts:[{text:reply}]}); saveChat();
   } catch(err){
     wait.remove(); chatHistory.pop();
     addErr("تعذّر الحصول على رد: " + err.message + ". تأكد من المفتاح ومن اتصال الإنترنت.");
