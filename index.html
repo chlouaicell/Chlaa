@@ -36,6 +36,20 @@ form .ic{padding:6px 5px}
 #camBar button{background:#222;color:#fff;border:1px solid #444;border-radius:12px;padding:10px 16px}
 #camBar #camShot{width:68px;height:68px;border-radius:50%;background:#fff;border:5px solid #999;font-size:0}
 #camErr{color:#ffb4a8;text-align:center;padding:8px 16px;margin:0}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:15;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ovbar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--line)}
+#stFrame{flex:1;min-height:0;width:100%;border:0;background:#000}
+#stLog{padding:6px 14px;color:var(--muted);font-size:14px;max-height:84px;overflow-y:auto}
+.ovin{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+#stGo{background:var(--accent);color:var(--ink);border:0;border-radius:14px;padding:0 16px;font-weight:700}
+#phWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}
+#phCv{max-width:100%;max-height:100%}
+#phCtl{padding:8px 12px;border-top:1px solid var(--line);max-height:46%;overflow-y:auto}
+#phCtl label{display:flex;align-items:center;gap:8px;font-size:14px}
+#phCtl input[type=range]{direction:ltr;padding:0;flex:1}
+.rowp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.rowp button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:14px}
+.feat{display:flex;gap:8px}.feat .chip{width:auto;flex:1}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:17px/1.7 "Tajawal",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -99,7 +113,7 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
   <div><button class="ic" id="newChat" aria-label="محادثة جديدة">＋</button><button class="ic" id="cfg" aria-label="الإعدادات">⚙</button></div>
 </header>
 <div id="scrim"></div>
-<aside id="drawer"><h2>محادثاتك</h2><div id="list"></div><div id="side"><button class="chip" id="install" hidden>📲 ثبّت chla كتطبيق على جوالك</button><button class="chip" id="export">📄 تصدير المحادثة كملف نصي</button><button class="chip" id="shareSite">💬 شارك chla مع أصدقائك</button></div></aside>
+<aside id="drawer"><h2>محادثاتك</h2><div id="list"></div><div id="side"><button class="chip" id="openStudio">🎮 استوديو الألعاب</button><button class="chip" id="openPhoto">🖼 محرر الصور</button><button class="chip" id="install" hidden>📲 ثبّت chla كتطبيق على جوالك</button><button class="chip" id="export">📄 تصدير المحادثة كملف نصي</button><button class="chip" id="shareSite">💬 شارك chla مع أصدقائك</button></div></aside>
 <main id="chat" role="log" aria-live="polite"></main>
 <div id="preview"></div>
 <form id="form">
@@ -110,6 +124,25 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
   <button id="send" type="submit">إرسال</button>
 </form>
 <input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="phFile" accept="image/*" hidden>
+<div id="studio" class="ov" hidden>
+  <div class="ovbar"><button type="button" class="ic" id="stClose" aria-label="إغلاق">✕</button><b>🎮 استوديو الألعاب</b><button type="button" class="ic" id="stDl" aria-label="تنزيل اللعبة">⬇</button></div>
+  <iframe id="stFrame" sandbox="allow-scripts" title="اللعبة"></iframe>
+  <div id="stLog">صف اللعبة التي تريدها، وسأبنيها لك وتجرّبها هنا. ثم اطلب أي تعديل.</div>
+  <div class="ovin"><textarea id="stIn" rows="2" style="width:100%" placeholder="مثال: لعبة ثعبان بألوان نيون"></textarea><button type="button" id="stGo">أنشئ</button></div>
+</div>
+<div id="photo" class="ov" hidden>
+  <div class="ovbar"><button type="button" class="ic" id="phClose" aria-label="إغلاق">✕</button><b>🖼 محرر الصور</b><button type="button" class="ic" id="phSave" aria-label="حفظ الصورة">⬇</button></div>
+  <div id="phWrap"><canvas id="phCv"></canvas></div>
+  <div id="phCtl">
+    <div class="rowp"><button type="button" id="phPick">اختر صورة</button><button type="button" id="phCam">📷 كاميرا</button><button type="button" id="phAI">✨ تحسين بالذكاء الاصطناعي</button></div>
+    <label>السطوع <input type="range" id="pB" min="50" max="150" value="100"></label>
+    <label>التباين <input type="range" id="pC" min="50" max="150" value="100"></label>
+    <label>التشبع <input type="range" id="pS" min="0" max="200" value="100"></label>
+    <div class="rowp"><button type="button" data-f="none">أصلي</button><button type="button" data-f="grayscale">رمادي</button><button type="button" data-f="sepia">قديم</button><button type="button" data-f="warm">دافئ</button></div>
+    <div class="rowp"><button type="button" id="phRot">↻ تدوير</button><button type="button" id="phFlip">⇆ قلب</button><button type="button" id="phCrop">✂ قص</button><button type="button" id="phTxt">T نص</button><button type="button" id="phReset">إعادة</button><button type="button" id="phSend">أرسل للدردشة</button></div>
+  </div>
+</div>
 <div id="camBox" hidden><video id="vid" autoplay playsinline muted></video><p id="camErr"></p><div id="camBar"><button type="button" id="camClose">إغلاق</button><button type="button" id="camShot" aria-label="التقاط صورة">●</button><button type="button" id="camFlip">قلب الكاميرا</button></div></div>
 <dialog id="settings">
   <h2>الإعدادات</h2>
@@ -198,7 +231,9 @@ function render() {
   const ch = $("chat"); ch.innerHTML = "";
   const c = cur();
   if (!c || !c.msgs.length) {
-    ch.innerHTML = '<div id="empty"><b>أهلاً، أنا chla</b><p>اسألني أي شيء، أو اختر فكرة للبدء:</p></div>';
+    ch.innerHTML = '<div id="empty"><b>أهلاً، أنا chla</b><p>اسألني أي شيء، أو جرّب:</p><div class="feat"><button type="button" class="chip" id="fStudio">🎮 اصنع لعبة</button><button type="button" class="chip" id="fPhoto">🖼 حرّر صورة</button></div><button type="button" class="chip" id="install2" hidden>📲 ثبّت التطبيق على جوالك</button></div>';
+    $("fStudio").onclick = () => openOv("studio"); $("fPhoto").onclick = () => openOv("photo");
+    $("install2").hidden = !dip; $("install2").onclick = () => $("install").click();
     SUG.forEach(t => { const b = document.createElement("button"); b.className = "chip"; b.textContent = t; b.onclick = () => sendMsg(t); $("empty").appendChild(b); });
     $("empty").insertAdjacentHTML("beforeend", '<p style="font-size:13px;margin-top:10px">📎 أرسل صورة، أو شارك لقطة شاشة من أي تطبيق. لا تكتب معلومات حساسة مثل كلمات المرور.</p>');
   } else {
@@ -363,7 +398,7 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").ca
 
 // تثبيت التطبيق ومشاركة الموقع والمظهر
 let dip = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); dip = e; $("install").hidden = false; });
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); dip = e; $("install").hidden = false; const i2 = $("install2"); if (i2) i2.hidden = false; });
 window.addEventListener("appinstalled", () => { $("install").hidden = true; });
 $("install").onclick = async () => { if (!dip) return; dip.prompt(); await dip.userChoice; dip = null; $("install").hidden = true; };
 $("shareSite").onclick = () => {
@@ -389,7 +424,7 @@ function setPending(u) {
 }
 
 // الكاميرا
-let stream = null, facing = "environment";
+let stream = null, facing = "environment", camTarget = "chat";
 function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 async function startCam() {
   stopCam(); $("camErr").textContent = "";
@@ -402,7 +437,7 @@ async function startCam() {
 }
 $("cam").onclick = () => {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { addErr("الكاميرا غير مدعومة في هذا المتصفح."); return; }
-  $("camBox").hidden = false; startCam();
+  camTarget = "chat"; $("camBox").hidden = false; startCam();
 };
 $("camClose").onclick = () => { stopCam(); $("camBox").hidden = true; };
 $("camFlip").onclick = () => { facing = facing === "environment" ? "user" : "environment"; startCam(); };
@@ -411,7 +446,8 @@ $("camShot").onclick = () => {
   const k = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight));
   const cv = document.createElement("canvas"); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
   cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
-  setPending(cv.toDataURL("image/jpeg", .85));
+  const u = cv.toDataURL("image/jpeg", .85);
+  if (camTarget === "photo") phLoadUrl(u); else setPending(u);
   stopCam(); $("camBox").hidden = true;
 };
 
@@ -427,6 +463,115 @@ $("vl").onclick = () => {
   try { localStorage.setItem("chla_vl", n); } catch (e) {}
   if (rec) rec.lang = n;
   $("vl").textContent = "لغة الإملاء الصوتي: " + (n === "ar-SA" ? "العربية" : "English");
+};
+
+// ===== مساعد Gemini عام (للاستوديو والمحرر) =====
+async function callGemini(contents, sys, onText) {
+  const key = getKey(); const headers = {"Content-Type": "application/json"};
+  let url = WORKER_URL;
+  if (key) { url = GEM + "?alt=sse"; headers["x-goog-api-key"] = key; }
+  else if (!allowed()) throw new Error("وصلت للحد المسموح (30 رسالة في الساعة). حاول لاحقاً.");
+  const r = await fetch(url, {method: "POST", headers, body: JSON.stringify({systemInstruction: {parts: [{text: sys}]}, contents})});
+  if (!r.ok) { let m = "خطأ " + r.status; try { m = JSON.parse(await r.text()).error.message; } catch (e) {} throw new Error(m); }
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", full = "";
+  while (true) {
+    const {done, value} = await rd.read(); if (done) break;
+    buf += dec.decode(value, {stream: true});
+    const lines = buf.split("\n"); buf = lines.pop();
+    for (const l of lines) {
+      if (!l.startsWith("data:")) continue;
+      try { const j = JSON.parse(l.slice(5)); full += ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(p => p.text || "").join(""); if (onText) onText(full); } catch (e) {}
+    }
+  }
+  return full;
+}
+function openOv(id) { document.body.classList.remove("open"); if (id === "photo" && pending && !base) phLoadUrl("data:" + pending.mimeType + ";base64," + pending.data); $(id).hidden = false; }
+$("openStudio").onclick = () => openOv("studio");
+$("openPhoto").onclick = () => openOv("photo");
+
+// ===== استوديو الألعاب =====
+const ST_SYS = "أنت مبرمج ألعاب خبير. أنشئ أو عدّل لعبة ويب كاملة داخل ملف HTML واحد (HTML وCSS وJavaScript بدون أي مكتبات خارجية أو روابط أو localStorage). يجب أن تعمل بالمس وبلوحة المفاتيح على شاشة الجوال، وتملأ الشاشة، وفيها نتيجة وزر إعادة تشغيل. أجب بجملة عربية قصيرة تشرح ما فعلت، ثم الكود الكامل داخل كتلة ```html واحدة فقط. عند التعديل أعد الملف كاملاً.";
+let stCode = "", stBusy = false;
+$("stClose").onclick = () => { $("studio").hidden = true; };
+$("stDl").onclick = () => {
+  if (!stCode) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([stCode], {type: "text/html"})); a.download = "game.html"; a.click();
+};
+$("stGo").onclick = async () => {
+  const t = $("stIn").value.trim(); if (!t || stBusy) return;
+  stBusy = true; $("stGo").textContent = "..."; $("stIn").value = "";
+  $("stLog").textContent = "جارٍ بناء اللعبة...";
+  const prompt = stCode ? "الكود الحالي:\n```html\n" + stCode + "\n```\nالتعديل المطلوب: " + t : "اللعبة المطلوبة: " + t;
+  try {
+    const full = await callGemini([{role: "user", parts: [{text: prompt}]}], ST_SYS, f => { $("stLog").textContent = "جارٍ بناء اللعبة... (" + f.length + " حرفاً)"; });
+    const m = full.match(/```html\s*([\s\S]*?)```/i) || full.match(/(<!DOCTYPE[\s\S]*<\/html>)/i);
+    if (!m) throw new Error("لم يصل كود صالح. أعد المحاولة بوصف أوضح.");
+    stCode = m[1].trim(); $("stFrame").srcdoc = stCode;
+    $("stLog").textContent = full.split("```")[0].trim() || "تمّت! جرّبها، ثم اطلب أي تعديل.";
+  } catch (e) { $("stLog").textContent = friendly(e); }
+  stBusy = false; $("stGo").textContent = "أنشئ";
+};
+
+// ===== محرر الصور =====
+let base = null, orig = null, pf = "none", cropI = 0;
+const FILT = {none: "none", grayscale: "grayscale(1)", sepia: "sepia(.9)", warm: "hue-rotate(-15deg) saturate(1.3)"};
+const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const clone = c => { const n = mk(c.width, c.height); n.getContext("2d").drawImage(c, 0, 0); return n; };
+function phDraw() {
+  if (!base) return;
+  const cv = $("phCv"); cv.width = base.width; cv.height = base.height;
+  const x = cv.getContext("2d");
+  x.filter = "brightness(" + $("pB").value + "%) contrast(" + $("pC").value + "%) saturate(" + $("pS").value + "%) " + (FILT[pf] === "none" ? "" : FILT[pf]);
+  x.drawImage(base, 0, 0);
+}
+function phLoadUrl(u) {
+  const im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+    base = mk(Math.round(im.width * k), Math.round(im.height * k)); base.getContext("2d").drawImage(im, 0, 0, base.width, base.height);
+    orig = clone(base); phReset(true);
+  };
+  im.src = u;
+}
+function phReset(keep) {
+  if (!keep && orig) base = clone(orig);
+  $("pB").value = 100; $("pC").value = 100; $("pS").value = 100; pf = "none"; cropI = 0; phDraw();
+}
+["pB", "pC", "pS"].forEach(i => $(i).addEventListener("input", phDraw));
+document.querySelectorAll("#phCtl [data-f]").forEach(b => b.onclick = () => { pf = b.dataset.f; phDraw(); });
+$("phClose").onclick = () => { $("photo").hidden = true; };
+$("phPick").onclick = () => $("phFile").click();
+$("phFile").onchange = () => { const f = $("phFile").files[0]; if (f) phLoadUrl(URL.createObjectURL(f)); $("phFile").value = ""; };
+$("phCam").onclick = () => { camTarget = "photo"; $("camBox").hidden = false; startCam(); };
+$("phReset").onclick = () => phReset(false);
+$("phRot").onclick = () => { if (!base) return; const n = mk(base.height, base.width), x = n.getContext("2d"); x.translate(n.width / 2, n.height / 2); x.rotate(Math.PI / 2); x.drawImage(base, -base.width / 2, -base.height / 2); base = n; phDraw(); };
+$("phFlip").onclick = () => { if (!base) return; const n = mk(base.width, base.height), x = n.getContext("2d"); x.translate(n.width, 0); x.scale(-1, 1); x.drawImage(base, 0, 0); base = n; phDraw(); };
+$("phCrop").onclick = () => {
+  if (!base) return;
+  const r = [1, 4 / 3, 16 / 9, 9 / 16][cropI++ % 4]; let w = base.width, h = base.height;
+  if (w / h > r) w = Math.round(h * r); else h = Math.round(w / r);
+  const n = mk(w, h); n.getContext("2d").drawImage(base, (base.width - w) / 2, (base.height - h) / 2, w, h, 0, 0, w, h); base = n; phDraw();
+};
+$("phTxt").onclick = () => {
+  if (!base) return; const t = window.prompt("اكتب النص الذي تريد إضافته"); if (!t) return;
+  const x = base.getContext("2d"), fs = Math.round(base.width / 10);
+  x.font = "bold " + fs + "px Tajawal, sans-serif"; x.textAlign = "center"; x.lineWidth = fs / 8; x.strokeStyle = "#000"; x.fillStyle = "#fff";
+  x.strokeText(t, base.width / 2, base.height * 0.9); x.fillText(t, base.width / 2, base.height * 0.9); phDraw();
+};
+$("phSave").onclick = () => { if (!base) return; $("phCv").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "chla-photo.jpg"; a.click(); }, "image/jpeg", .92); };
+$("phSend").onclick = () => { if (!base) return; setPending($("phCv").toDataURL("image/jpeg", .85)); $("photo").hidden = true; };
+$("phAI").onclick = async () => {
+  if (!base) return; const b = $("phAI"); b.textContent = "جارٍ التحليل...";
+  try {
+    const k = Math.min(1, 512 / Math.max(base.width, base.height)), t = mk(Math.round(base.width * k), Math.round(base.height * k));
+    t.getContext("2d").drawImage(base, 0, 0, t.width, t.height);
+    const q = "حلّل الصورة واقترح أفضل تعديلات لتحسينها. أجب بـ JSON فقط: {\"brightness\":100,\"contrast\":100,\"saturate\":100,\"filter\":\"none\"} حيث brightness وcontrast بين 70 و130، وsaturate بين 50 و160، وfilter واحدة من none وgrayscale وsepia وwarm.";
+    const full = await callGemini([{role: "user", parts: [{inlineData: {mimeType: "image/jpeg", data: t.toDataURL("image/jpeg", .7).split(",")[1]}}, {text: q}]}], "أنت خبير تحرير صور. أجب بـ JSON فقط دون أي نص آخر.");
+    const j = JSON.parse(full.match(/\{[\s\S]*\}/)[0]), cl = (v, a, c) => Math.max(a, Math.min(c, Number(v) || 100));
+    $("pB").value = cl(j.brightness, 50, 150); $("pC").value = cl(j.contrast, 50, 150); $("pS").value = cl(j.saturate, 0, 200);
+    pf = FILT[j.filter] ? j.filter : "none"; phDraw();
+  } catch (e) { window.alert("تعذّر التحسين التلقائي. جرّب مرة أخرى."); }
+  b.textContent = "✨ تحسين بالذكاء الاصطناعي";
 };
 
 render();
