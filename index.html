@@ -95,11 +95,11 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
 const WORKER_URL = "https://round-king-46d2.chlouai108.workers.dev";
 const MODEL = "gemini-flash-lite-latest";
 const GEM = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":streamGenerateContent";
-const SYSTEM = "أنت chla، مساعد ذكاء اصطناعي ودود. أجب بنفس لغة المستخدم بوضوح واختصار، واستخدم تنسيق Markdown البسيط (عناوين، قوائم، كود) عند الحاجة.";
+const SYSTEM = "أنت chla، مساعد ذكاء اصطناعي ودود وذكي. أجب بنفس لغة المستخدم بوضوح واختصار، واستخدم تنسيق Markdown البسيط عند الحاجة. إذا أرسل المستخدم لقطة شاشة أو صورة فاشرح باختصار ما تراه فيها ثم ساعده خطوة بخطوة بحسب سؤاله، وإن كانت الصورة غير واضحة فاطلب توضيحاً.";
 const SUG = ["اشرح لي الذكاء الاصطناعي ببساطة", "ساعدني أتعلم البرمجة من الصفر", "اكتب لي رسالة اعتذار مهذبة", "اقترح لي أفكار مشاريع صغيرة"];
 const $ = id => document.getElementById(id);
 
-let db = {list: [], cur: null}, pending = null, busy = false;
+let db = {list: [], cur: null}, pending = null, busy = false, ctrl = null;
 try { const d = JSON.parse(localStorage.getItem("chla_db")); if (d && d.list) db = d; } catch (e) {}
 const getKey = () => { try { return localStorage.getItem("chla_key") || ""; } catch (e) { return ""; } };
 const strip = m => ({role: m.role, parts: m.parts.map(p => p.inlineData ? {text: "[صورة]"} : p)});
@@ -147,11 +147,12 @@ function addBot() {
   const b = document.createElement("div"); b.className = "b"; d.appendChild(b); d.body = b;
   $("chat").appendChild(d); down(); return d;
 }
-function addTools(d, text) {
+function addTools(d, text, last) {
   const t = document.createElement("div"); t.className = "tools";
   t.innerHTML = "<button>نسخ</button><button>استماع</button>";
   t.children[0].onclick = e => { navigator.clipboard.writeText(text).then(() => { e.target.textContent = "تم النسخ"; setTimeout(() => e.target.textContent = "نسخ", 1500); }).catch(() => {}); };
   t.children[1].onclick = () => speak(text);
+  if (last) { const g = document.createElement("button"); g.textContent = "إعادة"; g.onclick = regen; t.appendChild(g); }
   d.appendChild(t);
 }
 function addErr(t) { const d = document.createElement("div"); d.className = "err"; d.textContent = t; $("chat").appendChild(d); down(); }
@@ -163,9 +164,9 @@ function render() {
     ch.innerHTML = '<div id="empty"><b>أهلاً، أنا chla</b><p>اسألني أي شيء، أو اختر فكرة للبدء:</p></div>';
     SUG.forEach(t => { const b = document.createElement("button"); b.className = "chip"; b.textContent = t; b.onclick = () => sendMsg(t); $("empty").appendChild(b); });
   } else {
-    c.msgs.forEach(m => {
+    c.msgs.forEach((m, k) => {
       if (m.role === "user") addUser(m);
-      else { const d = addBot(); const t = m.parts.map(p => p.text || "").join(""); d.body.innerHTML = md(t); addTools(d, t); }
+      else { const d = addBot(); const t = m.parts.map(p => p.text || "").join(""); d.body.innerHTML = md(t); addTools(d, t, k === c.msgs.length - 1); }
     });
   }
   down(); renderList();
@@ -182,11 +183,31 @@ function renderList() {
   });
 }
 
+function regen() {
+  const c = cur(); if (!c || busy) return;
+  const m = c.msgs; if (m.length < 2 || m[m.length - 1].role !== "model") return;
+  m.pop(); const u = m.pop();
+  const img = u.parts.find(p => p.inlineData);
+  const txt = u.parts.filter(p => p.text).map(p => p.text).join("\n");
+  if (img) pending = img.inlineData;
+  save(); render(); sendMsg(txt);
+}
+function allowed() {
+  try {
+    const now = Date.now();
+    const a = JSON.parse(localStorage.getItem("chla_rl") || "[]").filter(t => now - t < 3600000);
+    if (a.length >= 30) return false;
+    a.push(now); localStorage.setItem("chla_rl", JSON.stringify(a));
+  } catch (e) {}
+  return true;
+}
+
 async function sendMsg(text) {
   text = (text || "").trim();
   if ((!text && !pending) || busy) return;
   const key = getKey();
   if (!key && !WORKER_URL) { openCfg(); addErr("أضف مفتاح Gemini أولاً من الإعدادات."); return; }
+  if (!key && !allowed()) { addErr("وصلت للحد المسموح (30 رسالة في الساعة). حاول لاحقاً."); return; }
   const c = cur(true);
   const parts = [];
   if (pending) parts.push({inlineData: pending});
@@ -195,16 +216,17 @@ async function sendMsg(text) {
   if (!c.title) c.title = (text || "صورة").slice(0, 30);
   pending = null; $("preview").innerHTML = ""; $("input").value = ""; autosize();
   save(); render();
-  busy = true; $("send").disabled = true;
+  busy = true; $("send").textContent = "إيقاف"; ctrl = new AbortController();
   const el = addBot(); el.body.textContent = "...";
+  let full = "";
   try {
     const headers = {"Content-Type": "application/json"};
     let url = WORKER_URL;
     if (key) { url = GEM + "?alt=sse"; headers["x-goog-api-key"] = key; }
-    const r = await fetch(url, {method: "POST", headers, body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM}]}, contents: c.msgs.slice(-19)})});
+    const r = await fetch(url, {method: "POST", headers, signal: ctrl.signal, body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM}]}, contents: c.msgs.slice(-19)})});
     if (!r.ok) { let m = "خطأ " + r.status; try { m = JSON.parse(await r.text()).error.message; } catch (e) {} throw new Error(m); }
     const rd = r.body.getReader(), dec = new TextDecoder();
-    let buf = "", full = "";
+    let buf = "";
     while (true) {
       const {done, value} = await rd.read(); if (done) break;
       buf += dec.decode(value, {stream: true});
@@ -219,19 +241,23 @@ async function sendMsg(text) {
       }
     }
     if (!full) throw new Error("لم يصل رد. جرّب سؤالاً آخر.");
-    c.msgs.push({role: "model", parts: [{text: full}]}); save(); addTools(el, full);
+    c.msgs.push({role: "model", parts: [{text: full}]}); save(); addTools(el, full, true);
   } catch (err) {
-    c.msgs.pop(); save(); render();
-    $("input").value = text; autosize();
-    addErr("تعذّر الحصول على رد: " + err.message);
+    if (err.name === "AbortError" && full) {
+      c.msgs.push({role: "model", parts: [{text: full}]}); save(); addTools(el, full, true);
+    } else {
+      c.msgs.pop(); save(); render();
+      $("input").value = text; autosize();
+      if (err.name !== "AbortError") addErr("تعذّر الحصول على رد: " + err.message);
+    }
   }
-  busy = false; $("send").disabled = false; down();
+  busy = false; $("send").textContent = "إرسال"; ctrl = null; down();
 }
 
 function autosize() { const i = $("input"); i.style.height = "auto"; i.style.height = Math.min(i.scrollHeight, 120) + "px"; }
 $("input").addEventListener("input", autosize);
 $("input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) { e.preventDefault(); sendMsg($("input").value); } });
-$("form").addEventListener("submit", e => { e.preventDefault(); sendMsg($("input").value); });
+$("form").addEventListener("submit", e => { e.preventDefault(); if (busy) { if (ctrl) ctrl.abort(); return; } sendMsg($("input").value); });
 
 // القائمة الجانبية والمحادثات
 $("menu").onclick = () => document.body.classList.toggle("open");
@@ -251,8 +277,8 @@ $("wipe").onclick = () => { db = {list: [], cur: null}; save(); $("settings").cl
 
 // الصور
 $("attach").onclick = () => $("file").click();
-$("file").onchange = () => {
-  const f = $("file").files[0]; if (!f) return;
+$("file").onchange = () => { const f = $("file").files[0]; if (f) loadBlob(f); $("file").value = ""; };
+function loadBlob(f) {
   const img = new Image();
   img.onload = () => {
     const s = Math.min(1, 1024 / Math.max(img.width, img.height));
@@ -263,8 +289,8 @@ $("file").onchange = () => {
     $("preview").innerHTML = '<img alt="معاينة" src="' + u + '"><button type="button" id="rm" aria-label="إزالة الصورة">×</button>';
     $("rm").onclick = () => { pending = null; $("preview").innerHTML = ""; };
   };
-  img.src = URL.createObjectURL(f); $("file").value = "";
-};
+  img.src = URL.createObjectURL(f);
+}
 
 // الإملاء الصوتي
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -279,6 +305,21 @@ if (!SR) { $("mic").hidden = true; } else {
 }
 
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
+// استقبال ما تتم مشاركته من تطبيقات الهاتف (نص أو صورة أو لقطة شاشة)
+(async () => {
+  if (!location.search.includes("shared=1")) return;
+  try {
+    const c = await caches.open("chla-share");
+    const t = await c.match("shared-text"), i = await c.match("shared-image");
+    let txt = "";
+    if (t) { const j = await t.json(); txt = [j.title, j.text, j.url].filter(Boolean).join("\n"); }
+    if (i) { loadBlob(await i.blob()); if (!txt) txt = "ماذا يوجد في هذه الشاشة؟ ساعدني."; }
+    if (txt) { $("input").value = txt; autosize(); }
+    await caches.delete("chla-share");
+  } catch (e) {}
+  window.history.replaceState(null, "", location.pathname);
+})();
+
 render();
 </script>
 </body>
