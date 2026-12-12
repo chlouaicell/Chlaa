@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>chla</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#0e2a33;--panel:#15363f;--line:#27505b;--text:#f3ebdd;--muted:#9fb8bd;--accent:#ffc857;--accent-ink:#2a1f00;--user:#1f4a55}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Tajawal",system-ui,sans-serif;font-size:17px;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:30px;font-weight:700;letter-spacing:.04em;direction:ltr}
+h1 span{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:6px 12px}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word}
+.me{align-self:flex-start;background:var(--user)}
+.bot{align-self:flex-end;background:var(--panel);border:1px solid var(--line)}
+.err{align-self:center;color:#ffb4a8;font-size:15px;text-align:center}
+#empty{margin:auto;text-align:center;color:var(--muted);max-width:300px;line-height:1.8}
+#empty b{display:block;color:var(--text);font-size:22px;margin-bottom:6px}
+form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+textarea{flex:1;resize:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;max-height:120px}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#send{background:var(--accent);color:var(--accent-ink);border:0;border-radius:14px;padding:0 20px;font-weight:700}
+#send:disabled{opacity:.5}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(92vw,420px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 8px;font-size:20px}
+dialog p{color:var(--muted);line-height:1.7;margin:0 0 12px;font-size:15px}
+input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;direction:ltr;text-align:left}
+.row{display:flex;gap:8px;margin-top:14px}
+.row button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text)}
+.row .ok{background:var(--accent);color:var(--accent-ink);border:0;font-weight:700}
+@media (prefers-reduced-motion:no-preference){.msg{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>chl<span>a</span></h1>
+  <button class="ghost" id="openSettings">الإعدادات</button>
+</header>
+
+<main id="chat">
+  <div id="empty"><b>اسأل chla أي شيء</b>اكتب سؤالك في الأسفل. في أول مرة افتح الإعدادات والصق مفتاح Gemini.</div>
+</main>
+
+<form id="form">
+  <textarea id="input" rows="1" placeholder="اكتب رسالتك" aria-label="رسالتك"></textarea>
+  <button id="send" type="submit">إرسال</button>
+</form>
+
+<dialog id="settings">
+  <h2>مفتاح Gemini</h2>
+  <p>الصق مفتاحك من aistudio.google.com. يُحفظ داخل متصفحك أنت فقط، ولا يظهر في كود الموقع.</p>
+  <input id="key" type="password" placeholder="AIza..." autocomplete="off">
+  <div class="row">
+    <button id="clearChat">مسح المحادثة</button>
+    <button class="ok" id="saveKey">حفظ المفتاح</button>
+  </div>
+</dialog>
+
+<script>
+// غيّر اسم النموذج هنا إذا لزم الأمر
+var MODEL = "gemini-flash-latest";
+var SYSTEM = "أنت chla، مساعد ذكاء اصطناعي ودود. أجب بنفس لغة المستخدم، وبشكل واضح ومختصر.";
+
+var chat = document.getElementById("chat");
+var form = document.getElementById("form");
+var input = document.getElementById("input");
+var send = document.getElementById("send");
+var dlg = document.getElementById("settings");
+var keyInput = document.getElementById("key");
+var history = [];
+
+function getKey(){ try { return localStorage.getItem("chla_key") || ""; } catch(e){ return ""; } }
+function setKey(v){ try { localStorage.setItem("chla_key", v); } catch(e){} }
+
+function add(cls, text){
+  var e = document.getElementById("empty"); if (e) e.remove();
+  var d = document.createElement("div");
+  d.className = "msg " + cls; d.textContent = text;
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+function addErr(text){
+  var d = document.createElement("div");
+  d.className = "err"; d.textContent = text;
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+}
+
+document.getElementById("openSettings").onclick = function(){ keyInput.value = getKey(); dlg.showModal(); };
+document.getElementById("saveKey").onclick = function(){ setKey(keyInput.value.trim()); dlg.close(); };
+document.getElementById("clearChat").onclick = function(){ history = []; chat.innerHTML = ""; dlg.close(); };
+
+input.addEventListener("input", function(){ input.style.height = "auto"; input.style.height = input.scrollHeight + "px"; });
+
+form.addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var text = input.value.trim();
+  if (!text) return;
+  var key = getKey();
+  if (!key){ addErr("أضف مفتاح Gemini أولاً من زر الإعدادات."); return; }
+  add("me", text);
+  history.push({role:"user", parts:[{text:text}]});
+  input.value = ""; input.style.height = "auto"; send.disabled = true;
+  var wait = add("bot", "...");
+  try {
+    var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body: JSON.stringify({systemInstruction:{parts:[{text:SYSTEM}]}, contents:history})
+    });
+    var data = await r.json();
+    if (!r.ok) throw new Error((data.error && data.error.message) || "خطأ غير معروف");
+    var reply = data.candidates[0].content.parts.map(function(p){ return p.text || ""; }).join("");
+    wait.textContent = reply;
+    history.push({role:"model", parts:[{text:reply}]});
+  } catch(err){
+    wait.remove(); history.pop();
+    addErr("تعذّر الحصول على رد: " + err.message + ". تأكد من المفتاح ومن اتصال الإنترنت.");
+  }
+  send.disabled = false; chat.scrollTop = chat.scrollHeight;
+});
+</script>
+</body>
+</html>
