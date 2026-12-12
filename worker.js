@@ -1,6 +1,6 @@
 // Cloudflare Worker: يحمي مفتاح Gemini ويسمح فقط لموقعك باستخدامه
 const ORIGIN = "https://chlouaicell.github.io";
-const MODEL = "gemini-flash-latest";
+const MODEL = "gemini-flash-lite-latest";
 
 export default {
   async fetch(req, env) {

@@ -93,7 +93,7 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
 <script>
 // ضع رابط الـ Worker هنا ليعمل الموقع للجميع بدون مفتاح (انظر شرح الخطوات)
 const WORKER_URL = "";
-const MODEL = "gemini-flash-latest";
+const MODEL = "gemini-flash-lite-latest";
 const GEM = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":streamGenerateContent";
 const SYSTEM = "أنت chla، مساعد ذكاء اصطناعي ودود. أجب بنفس لغة المستخدم بوضوح واختصار، واستخدم تنسيق Markdown البسيط (عناوين، قوائم، كود) عند الحاجة.";
 const SUG = ["اشرح لي الذكاء الاصطناعي ببساطة", "ساعدني أتعلم البرمجة من الصفر", "اكتب لي رسالة اعتذار مهذبة", "اقترح لي أفكار مشاريع صغيرة"];
@@ -201,7 +201,7 @@ async function sendMsg(text) {
     const headers = {"Content-Type": "application/json"};
     let url = WORKER_URL;
     if (key) { url = GEM + "?alt=sse"; headers["x-goog-api-key"] = key; }
-    const r = await fetch(url, {method: "POST", headers, body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM}]}, contents: c.msgs})});
+    const r = await fetch(url, {method: "POST", headers, body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM}]}, contents: c.msgs.slice(-19)})});
     if (!r.ok) { let m = "خطأ " + r.status; try { m = JSON.parse(await r.text()).error.message; } catch (e) {} throw new Error(m); }
     const rd = r.body.getReader(), dec = new TextDecoder();
     let buf = "", full = "";
