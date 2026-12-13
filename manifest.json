@@ -44,5 +44,40 @@
   "categories": [
     "productivity",
     "education"
+  ],
+  "shortcuts": [
+    {
+      "name": "محادثة صوتية",
+      "short_name": "صوت",
+      "url": "./?live=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "الكاميرا",
+      "short_name": "كاميرا",
+      "url": "./?cam=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "استوديو الألعاب",
+      "short_name": "ألعاب",
+      "url": "./?studio=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

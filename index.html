@@ -117,6 +117,29 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
 .row button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:none}
 .row .ok{background:var(--grad);color:var(--ink);border:0;font-weight:700}
 @media (prefers-reduced-motion:reduce){#drawer{transition:none}}
+dialog{max-height:88vh;overflow-y:auto}
+input[type=range],input[type=checkbox]{padding:0;width:auto}
+.lab{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px}
+.lab input[type=range]{flex:1}
+select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
+#bar{display:flex;gap:8px;padding:6px 12px}
+#bar button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 10px;font-size:14px}
+#liveBody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+#liveOrb{width:150px;height:150px;border-radius:50%;background:var(--grad);box-shadow:0 0 60px rgba(124,92,255,.55);cursor:pointer}
+#liveSt{font-size:20px;margin:0}#liveTx{color:var(--muted);margin:0;min-height:1.6em}
+@media (prefers-reduced-motion:no-preference){.listen #liveOrb{animation:pl 1.2s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.12)}}}
+#camZoom{width:calc(100% - 40px)}
+#permOut{white-space:pre-line;font-size:14px;color:var(--muted)}
+#appGrid p,#modeList p{margin:8px 0 2px;color:var(--muted);font-size:14px}
+.chip.on{border-color:var(--accent)}
+#recBtn.on{background:#b3392b;color:#fff}
+#vdWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
+#vdV{max-width:100%;max-height:100%}
+#vdCtl{padding:8px 12px;border-top:1px solid var(--line);max-height:46%;overflow-y:auto}
+#vdCtl label{display:flex;align-items:center;gap:8px;font-size:14px}
+#vdCtl input[type=range]{direction:ltr;padding:0;flex:1}
+#vdInfo{font-size:14px;color:var(--muted);white-space:pre-wrap;margin:6px 0}
+#bar{overflow-x:auto;scrollbar-width:none}#bar::-webkit-scrollbar{display:none}#bar button{flex:1 0 auto;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -125,8 +148,9 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
   <h1>louai <span>ai</span></h1>
   <div><button class="ic" id="newChat" aria-label="محادثة جديدة">＋</button><button class="ic" id="cfg" aria-label="الإعدادات">⚙</button></div>
 </header>
+<div id="bar"><button type="button" id="modeBtn"></button><button type="button" id="liveBtn">🎧 محادثة صوتية</button><button type="button" id="recBtn">🎙 رسالة صوتية</button></div>
 <div id="scrim"></div>
-<aside id="drawer"><h2>محادثاتك</h2><div id="list"></div><div id="side"><button class="chip" id="openStudio">🎮 استوديو الألعاب</button><button class="chip" id="openPhoto">🖼 محرر الصور</button><button class="chip" id="install" hidden>📲 ثبّت louai ai كتطبيق على جوالك</button><button class="chip" id="export">📄 تصدير المحادثة كملف نصي</button><button class="chip" id="shareSite">💬 شارك louai ai مع أصدقائك</button></div></aside>
+<aside id="drawer"><h2>محادثاتك</h2><div id="list"></div><div id="side"><button class="chip" id="openStudio">🎮 استوديو الألعاب</button><button class="chip" id="appsBtn">📱 تطبيقات سريعة</button><button class="chip" id="openPhoto">🖼 محرر الصور</button><button class="chip" id="openVideo">🎬 محرر الفيديو</button><a class="chip" href="privacy.html" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:block">🔒 الخصوصية</a><button class="chip" id="install" hidden>📲 ثبّت louai ai كتطبيق على جوالك</button><button class="chip" id="export">📄 تصدير المحادثة كملف نصي</button><button class="chip" id="shareSite">💬 شارك louai ai مع أصدقائك</button></div></aside>
 <main id="chat" role="log" aria-live="polite"></main>
 <div id="preview"></div>
 <form id="form">
@@ -136,7 +160,7 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
   <textarea id="input" rows="1" placeholder="اكتب رسالتك" aria-label="رسالتك"></textarea>
   <button id="send" type="submit">إرسال</button>
 </form>
-<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="file" accept="image/*,application/pdf,text/plain" hidden>
 <input type="file" id="phFile" accept="image/*" hidden>
 <div id="studio" class="ov" hidden>
   <div class="ovbar"><button type="button" class="ic" id="stClose" aria-label="إغلاق">✕</button><b>🎮 استوديو الألعاب</b><button type="button" class="ic" id="stDl" aria-label="تنزيل اللعبة">⬇</button></div>
@@ -156,13 +180,41 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
     <div class="rowp"><button type="button" id="phRot">↻ تدوير</button><button type="button" id="phFlip">⇆ قلب</button><button type="button" id="phCrop">✂ قص</button><button type="button" id="phTxt">T نص</button><button type="button" id="phReset">إعادة</button><button type="button" id="phSend">أرسل للدردشة</button></div>
   </div>
 </div>
-<div id="camBox" hidden><video id="vid" autoplay playsinline muted></video><p id="camErr"></p><div id="camBar"><button type="button" id="camClose">إغلاق</button><button type="button" id="camShot" aria-label="التقاط صورة">●</button><button type="button" id="camFlip">قلب الكاميرا</button></div></div>
+<div id="video" class="ov" hidden>
+  <div class="ovbar"><button type="button" class="ic" id="vdClose" aria-label="إغلاق">✕</button><b>🎬 محرر الفيديو</b><span></span></div>
+  <div id="vdWrap"><video id="vdV" playsinline controls></video></div>
+  <div id="vdCtl">
+    <div class="rowp"><button type="button" id="vdPick">اختر فيديو</button><button type="button" id="vdAI">✨ حلّل بالذكاء الاصطناعي</button><button type="button" id="vdExp">تصدير</button></div>
+    <label>البداية <input type="range" id="vdS" min="0" max="100" step="0.1" value="0"></label>
+    <label>النهاية <input type="range" id="vdE" min="0" max="100" step="0.1" value="100"></label>
+    <p id="vdInfo">اختر فيديو، ثم حدّد البداية والنهاية والمرشح، ثم صدّره.</p>
+    <div class="rowp"><button type="button" data-v="none">أصلي</button><button type="button" data-v="grayscale">رمادي</button><button type="button" data-v="sepia">قديم</button><button type="button" data-v="warm">دافئ</button><button type="button" data-v="bright">مشرق</button></div>
+  </div>
+  <input type="file" id="vdFile" accept="video/*" hidden>
+</div>
+<dialog id="welcome"><h2>أهلاً بك في louai ai ✦</h2><p>مساعدك الذكي المجاني بالعربية:</p><p>💬 اسأل أي شيء • 🎧 تحدّث صوتياً • 📷 صوّر واسأل • 🎮 اصنع ألعاباً • 🖼 حرّر صورك • 🎬 قصّ فيديو</p><p style="font-size:13px">لا تكتب معلومات حساسة مثل كلمات المرور. <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent)">الخصوصية</a></p><div class="row"><button type="button" class="ok" id="welOk">ابدأ</button></div></dialog>
+<div id="camBox" hidden><video id="vid" autoplay playsinline muted></video><p id="camErr"></p><input type="range" id="camZoom" hidden><div id="camBar"><button type="button" id="camClose">إغلاق</button><button type="button" id="camShot" aria-label="التقاط صورة">●</button><button type="button" id="camTorch" hidden>💡</button><button type="button" id="camFlip">قلب الكاميرا</button></div></div>
+<div id="live" class="ov" hidden>
+  <div class="ovbar"><button type="button" class="ic" id="liveClose" aria-label="إنهاء">✕</button><b>🎧 محادثة صوتية</b><span></span></div>
+  <div id="liveBody"><div id="liveOrb" role="button" aria-label="اضغط للتحدث"></div><p id="liveSt">اضغط الدائرة وتحدّث</p><p id="liveTx"></p></div>
+</div>
+<dialog id="modes"><h2>🎛 طريقة الاستعمال</h2><div id="modeList"></div>
+  <label class="lab"><input type="checkbox" id="mSmart"> نموذج أذكى (أبطأ قليلاً)</label>
+  <label class="lab"><input type="checkbox" id="mSearch"> البحث في الإنترنت للمعلومات الحديثة</label>
+  <div class="row"><button type="button" class="ok" id="modesOk">تم</button></div></dialog>
+<dialog id="apps"><h2>📱 التطبيقات</h2><div id="appGrid"></div><div class="row"><button type="button" id="appsClose">إغلاق</button></div></dialog>
 <dialog id="settings">
   <h2>الإعدادات</h2>
   <p id="cfgTxt"></p>
   <input id="key" type="password" placeholder="AIza..." autocomplete="off">
   <p style="margin:12px 0 4px">تعليمات خاصة لـ louai ai (اختياري):</p>
   <textarea id="mine" rows="3" style="width:100%" placeholder="مثال: خاطبني باللهجة الجزائرية واختصر إجاباتك"></textarea>
+  <p style="margin:12px 0 4px">🔊 صوت القراءة:</p>
+  <select id="vsel" aria-label="صوت القراءة"></select>
+  <label class="lab">السرعة <input type="range" id="vrate" min="0.7" max="1.4" step="0.1" value="1"></label>
+  <label class="lab"><input type="checkbox" id="vauto"> قراءة الردود تلقائياً</label>
+  <div class="row"><button type="button" id="vtest">تجربة الصوت</button></div>
+  <div class="row"><button type="button" id="permChk">🔐 فحص الكاميرا والميكروفون</button></div><p id="permOut"></p>
   <div class="row"><button id="vl">لغة الإملاء الصوتي</button></div>
   <div class="row"><button id="theme">تبديل المظهر: فاتح / داكن</button></div>
   <div class="row"><button id="wipe">مسح كل المحادثات</button><button class="ok" id="saveKey">حفظ</button></div>
@@ -173,6 +225,8 @@ input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--l
 const WORKER_URL = "https://round-king-46d2.chlouai108.workers.dev";
 const MODEL = "gemini-flash-lite-latest";
 const GEM = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":streamGenerateContent";
+const GEMB = "https://generativelanguage.googleapis.com/v1beta/models/";
+const TTS_MODEL = "gemini-3.1-flash-tts-preview";
 const SYSTEM = "أنت louai ai، مساعد ذكاء اصطناعي ودود وذكي. أجب بنفس لغة المستخدم بوضوح واختصار، واستخدم تنسيق Markdown البسيط عند الحاجة. إذا أرسل المستخدم لقطة شاشة أو صورة فاشرح باختصار ما تراه فيها ثم ساعده خطوة بخطوة بحسب سؤاله، وإن كانت الصورة غير واضحة فاطلب توضيحاً.";
 const SUG = ["لخّص لي نصاً طويلاً في نقاط قصيرة", "ترجم لي جملة إلى الإنجليزية", "اكتب لي رسالة رسمية مهذبة", "ساعدني أتعلم البرمجة من الصفر", "اقترح لي أفكار مشاريع صغيرة", "اشرح لي فكرة صعبة ببساطة"];
 const $ = id => document.getElementById(id);
@@ -181,10 +235,10 @@ let db = {list: [], cur: null}, pending = null, busy = false, ctrl = null;
 try { const d = JSON.parse(localStorage.getItem("chla_db")); if (d && d.list) db = d; } catch (e) {}
 const lsGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
 const vlang = () => lsGet("chla_vl") || "ar-SA";
-const sysText = () => SYSTEM + (lsGet("chla_mine") ? "\nتعليمات المستخدم الخاصة: " + lsGet("chla_mine") : "");
+const sysText = () => SYSTEM + (mode().sys ? "\nدورك الحالي: " + mode().sys : "") + (lsGet("chla_mine") ? "\nتعليمات المستخدم الخاصة: " + lsGet("chla_mine") : "");
 let rec = null;
 const getKey = () => { try { return localStorage.getItem("chla_key") || ""; } catch (e) { return ""; } };
-const strip = m => ({role: m.role, parts: m.parts.map(p => p.inlineData ? {text: "[صورة]"} : p)});
+const strip = m => ({role: m.role, parts: m.parts.map(p => p.inlineData ? {text: p.inlineData.mimeType.startsWith("image/") ? "[صورة]" : "[ملف]"} : p)});
 const save = () => { try { localStorage.setItem("chla_db", JSON.stringify({cur: db.cur, list: db.list.map(c => ({id: c.id, title: c.title, msgs: c.msgs.map(strip)}))})); } catch (e) {} };
 const cur = make => {
   let c = db.list.find(x => x.id === db.cur);
@@ -207,19 +261,13 @@ function md(src) {
   return s.replace(/\u0001(\d+)\u0001/g, (m, i) => "<pre><code>" + blocks[i] + "</code></pre>");
 }
 
-function speak(t) {
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.replace(/[*#`]/g, ""));
-    u.lang = /[\u0600-\u06FF]/.test(t) ? "ar-SA" : "en-US";
-    speechSynthesis.speak(u);
-  } catch (e) {}
-}
+function speak(t) { say(t); }
 
 function addUser(m) {
   const d = document.createElement("div"); d.className = "msg me"; d.dir = "auto";
   m.parts.forEach(p => {
-    if (p.inlineData) { const i = document.createElement("img"); i.alt = "صورة مرفقة"; i.src = "data:" + p.inlineData.mimeType + ";base64," + p.inlineData.data; d.appendChild(i); }
+    if (p.inlineData && !p.inlineData.mimeType.startsWith("image/")) d.appendChild(document.createTextNode(p.inlineData.mimeType.startsWith("audio/") ? "🎙 رسالة صوتية\n" : "📄 ملف مرفق\n"));
+    else if (p.inlineData) { const i = document.createElement("img"); i.alt = "صورة مرفقة"; i.src = "data:" + p.inlineData.mimeType + ";base64," + p.inlineData.data; d.appendChild(i); }
     else if (p.text) d.appendChild(document.createTextNode(p.text));
   });
   $("chat").appendChild(d);
@@ -234,7 +282,8 @@ function addTools(d, text, last) {
   t.innerHTML = "<button>نسخ</button><button>استماع</button>";
   t.children[0].onclick = e => { navigator.clipboard.writeText(text).then(() => { e.target.textContent = "تم النسخ"; setTimeout(() => e.target.textContent = "نسخ", 1500); }).catch(() => {}); };
   t.children[1].onclick = () => speak(text);
-  if (navigator.share) { const sh = document.createElement("button"); sh.textContent = "مشاركة"; sh.onclick = () => navigator.share({text: text + "\n\n— louai ai: " + location.origin + location.pathname}).catch(() => {}); t.appendChild(sh); }
+  { const sh = document.createElement("button"); sh.textContent = "إرسال إلى"; sh.onclick = () => openApps(text); t.appendChild(sh); }
+  { const cd = document.createElement("button"); cd.textContent = "بطاقة"; cd.onclick = () => shareCard(text); t.appendChild(cd); }
   if (last) { const g = document.createElement("button"); g.textContent = "إعادة"; g.onclick = regen; t.appendChild(g); }
   d.appendChild(t);
 }
@@ -314,8 +363,8 @@ async function sendMsg(text) {
   try {
     const headers = {"Content-Type": "application/json"};
     let url = WORKER_URL;
-    if (key) { url = GEM + "?alt=sse"; headers["x-goog-api-key"] = key; }
-    const r = await fetch(url, {method: "POST", headers, signal: ctrl.signal, body: JSON.stringify({systemInstruction: {parts: [{text: sysText()}]}, contents: c.msgs.slice(-19)})});
+    if (key) { url = GEMB + modelId() + ":streamGenerateContent?alt=sse"; headers["x-goog-api-key"] = key; }
+    const r = await fetch(url, {method: "POST", headers, signal: ctrl.signal, body: JSON.stringify(withOpts({systemInstruction: {parts: [{text: sysText()}]}, contents: c.msgs.slice(-19)}))});
     if (!r.ok) { let m = "خطأ " + r.status; try { m = JSON.parse(await r.text()).error.message; } catch (e) {} throw new Error(m); }
     const rd = r.body.getReader(), dec = new TextDecoder();
     let buf = "";
@@ -333,7 +382,7 @@ async function sendMsg(text) {
       }
     }
     if (!full) throw new Error("لم يصل رد. جرّب سؤالاً آخر.");
-    c.msgs.push({role: "model", parts: [{text: full}]}); save(); addTools(el, full, true);
+    c.msgs.push({role: "model", parts: [{text: full}]}); save(); addTools(el, full, true); if (lsGet("chla_auto") === "1" && !liveOn) say(full);
   } catch (err) {
     if (err.name === "AbortError" && full) {
       c.msgs.push({role: "model", parts: [{text: full}]}); save(); addTools(el, full, true);
@@ -369,7 +418,14 @@ $("wipe").onclick = () => { db = {list: [], cur: null}; save(); $("settings").cl
 
 // الصور
 $("attach").onclick = () => $("file").click();
-$("file").onchange = () => { const f = $("file").files[0]; if (f) loadBlob(f); $("file").value = ""; };
+$("file").onchange = () => {
+  const f = $("file").files[0]; $("file").value = ""; if (!f) return;
+  if (f.type.startsWith("image/")) { loadBlob(f); return; }
+  if (f.size > 2500000) { addErr("الملف كبير. الحد الأقصى نحو 2.5 ميغابايت."); return; }
+  const rd = new FileReader();
+  if (f.type === "application/pdf") { rd.onload = () => setPendingFile(f.name, "application/pdf", String(rd.result).split(",")[1]); rd.readAsDataURL(f); }
+  else { rd.onload = () => { $("input").value = ($("input").value ? $("input").value + "\n\n" : "") + "محتوى الملف " + f.name + ":\n" + String(rd.result).slice(0, 20000); autosize(); }; rd.readAsText(f); }
+};
 function loadBlob(f) {
   const img = new Image();
   img.onload = () => {
@@ -387,6 +443,7 @@ if (!SR) { $("mic").hidden = true; } else {
   rec = new SR(); rec.lang = vlang(); rec.interimResults = true;
   rec.onresult = e => { $("input").value = Array.from(e.results).map(r => r[0].transcript).join(""); autosize(); };
   rec.onend = () => $("mic").classList.remove("on");
+  rec.onerror = e => { $("mic").classList.remove("on"); if (e.error === "not-allowed" || e.error === "service-not-allowed") addErr("الميكروفون غير مسموح. اضغط 🔒 بجانب الرابط ثم الأذونات وفعّل الميكروفون."); else if (e.error === "no-speech") addErr("لم أسمع شيئاً. حاول مجدداً."); };
   $("mic").onclick = () => {
     if ($("mic").classList.contains("on")) { rec.stop(); return; }
     try { rec.start(); $("mic").classList.add("on"); } catch (e) {}
@@ -442,10 +499,14 @@ function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); st
 async function startCam() {
   stopCam(); $("camErr").textContent = "";
   try {
-    stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: facing}}, audio: false});
+    stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: facing}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false});
     $("vid").srcObject = stream;
+    const tr = stream.getVideoTracks()[0], cap = (tr.getCapabilities && tr.getCapabilities()) || {};
+    torchOn = false; $("camTorch").hidden = !cap.torch; $("camTorch").textContent = "💡";
+    const z = $("camZoom"); z.hidden = !cap.zoom;
+    if (cap.zoom) { z.min = cap.zoom.min; z.max = cap.zoom.max; z.step = cap.zoom.step || 0.1; z.value = cap.zoom.min; }
   } catch (e) {
-    $("camErr").textContent = e && e.name === "NotAllowedError" ? "لم تسمح للموقع باستخدام الكاميرا. فعّل الإذن من إعدادات الموقع في المتصفح." : "تعذّر تشغيل الكاميرا على هذا الجهاز.";
+    $("camErr").textContent = !e ? "تعذّر تشغيل الكاميرا." : e.name === "NotAllowedError" ? "الكاميرا غير مسموحة. اضغط 🔒 بجانب الرابط ثم الأذونات وفعّل الكاميرا." : e.name === "NotFoundError" ? "لا توجد كاميرا في هذا الجهاز." : e.name === "NotReadableError" ? "الكاميرا مستخدمة من تطبيق آخر. أغلقه وحاول." : "تعذّر تشغيل الكاميرا على هذا الجهاز.";
   }
 }
 $("cam").onclick = () => {
@@ -479,12 +540,12 @@ $("vl").onclick = () => {
 };
 
 // ===== مساعد Gemini عام (للاستوديو والمحرر) =====
-async function callGemini(contents, sys, onText) {
+async function callGemini(contents, sys, onText, smart) {
   const key = getKey(); const headers = {"Content-Type": "application/json"};
   let url = WORKER_URL;
-  if (key) { url = GEM + "?alt=sse"; headers["x-goog-api-key"] = key; }
+  if (key) { url = GEMB + (smart ? "gemini-flash-latest" : modelId()) + ":streamGenerateContent?alt=sse"; headers["x-goog-api-key"] = key; }
   else if (!allowed()) throw new Error("وصلت للحد المسموح (30 رسالة في الساعة). حاول لاحقاً.");
-  const r = await fetch(url, {method: "POST", headers, body: JSON.stringify({systemInstruction: {parts: [{text: sys}]}, contents})});
+  const r = await fetch(url, {method: "POST", headers, body: JSON.stringify(withOpts({systemInstruction: {parts: [{text: sys}]}, contents}, smart, true))});
   if (!r.ok) { let m = "خطأ " + r.status; try { m = JSON.parse(await r.text()).error.message; } catch (e) {} throw new Error(m); }
   const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", full = "";
   while (true) {
@@ -516,7 +577,7 @@ $("stGo").onclick = async () => {
   $("stLog").textContent = "جارٍ بناء اللعبة...";
   const prompt = stCode ? "الكود الحالي:\n```html\n" + stCode + "\n```\nالتعديل المطلوب: " + t : "اللعبة المطلوبة: " + t;
   try {
-    const full = await callGemini([{role: "user", parts: [{text: prompt}]}], ST_SYS, f => { $("stLog").textContent = "جارٍ بناء اللعبة... (" + f.length + " حرفاً)"; });
+    const full = await callGemini([{role: "user", parts: [{text: prompt}]}], ST_SYS, f => { $("stLog").textContent = "جارٍ بناء اللعبة... (" + f.length + " حرفاً)"; }, true);
     const m = full.match(/```html\s*([\s\S]*?)```/i) || full.match(/(<!DOCTYPE[\s\S]*<\/html>)/i);
     if (!m) throw new Error("لم يصل كود صالح. أعد المحاولة بوصف أوضح.");
     stCode = m[1].trim(); $("stFrame").srcdoc = stCode;
@@ -587,7 +648,287 @@ $("phAI").onclick = async () => {
   b.textContent = "✨ تحسين بالذكاء الاصطناعي";
 };
 
+// ===== أنماط الاستعمال والنموذج والبحث =====
+const MODES = [
+  {id: "gen", ic: "✨", n: "عام", sys: ""},
+  {id: "teach", ic: "🎓", n: "معلّم", sys: "أنت معلّم صبور. اشرح خطوة بخطوة بأمثلة بسيطة، ثم اطرح سؤالاً قصيراً للتأكد من الفهم."},
+  {id: "tr", ic: "🌍", n: "مترجم", sys: "أنت مترجم محترف. ترجم أي نص يرسله المستخدم بين العربية والإنجليزية (أو اللغة التي يطلبها) وأعد الترجمة فقط مع ملاحظة قصيرة إن لزم."},
+  {id: "dev", ic: "💻", n: "مبرمج", sys: "أنت مبرمج خبير. أعط كوداً صحيحاً وموجزاً مع شرح مختصر بالعربية، ونبّه على الأخطاء المحتملة."},
+  {id: "wr", ic: "✍️", n: "كاتب", sys: "أنت كاتب محترف بالعربية الفصحى السليمة. حسّن النصوص واكتب رسائل ومحتوى جذاباً بحسب طلب المستخدم."},
+  {id: "coach", ic: "🗣️", n: "مدرّب لغة", sys: "أنت مدرّب لغة إنجليزية. حاور المستخدم بالإنجليزية البسيطة، وصحّح أخطاءه بلطف مع الشرح بالعربية."},
+  {id: "fun", ic: "😄", n: "صديق مرح", sys: "أنت صديق مرح وودود. تحدّث بأسلوب خفيف وطريف دون تجاوز الأدب."}
+];
+const mode = () => MODES.find(m => m.id === lsGet("chla_mode")) || MODES[0];
+const modelId = () => lsGet("chla_smart") === "1" ? "gemini-flash-latest" : MODEL;
+function withOpts(o, smart, noTools) {
+  if (lsGet("chla_search") === "1" && !noTools) o.tools = [{google_search: {}}];
+  if (!getKey()) o.__model = (smart || lsGet("chla_smart") === "1") ? "smart" : "fast";
+  return o;
+}
+const setLs = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+function refreshBar() {
+  $("modeBtn").textContent = mode().ic + " " + mode().n + (lsGet("chla_smart") === "1" ? " · ذكي" : "") + (lsGet("chla_search") === "1" ? " · 🌐" : "");
+}
+$("modeBtn").onclick = () => {
+  const l = $("modeList"); l.innerHTML = "";
+  MODES.forEach(m => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (m.id === mode().id ? " on" : ""); b.textContent = m.ic + " " + m.n;
+    b.onclick = () => { setLs("chla_mode", m.id); refreshBar(); $("modeBtn").click(); };
+    l.appendChild(b);
+  });
+  $("mSmart").checked = lsGet("chla_smart") === "1"; $("mSearch").checked = lsGet("chla_search") === "1";
+  if (!$("modes").open) $("modes").showModal();
+};
+$("mSmart").onchange = () => { setLs("chla_smart", $("mSmart").checked ? "1" : "0"); refreshBar(); };
+$("mSearch").onchange = () => { setLs("chla_search", $("mSearch").checked ? "1" : "0"); refreshBar(); };
+$("modesOk").onclick = () => $("modes").close();
+
+// ===== ملفات PDF =====
+const FQUICK = ["لخّص هذا الملف", "استخرج أهم النقاط", "اطرح عليّ أسئلة منه"];
+function setPendingFile(name, mime, b64) {
+  pending = {mimeType: mime, data: b64};
+  const p = $("preview");
+  p.innerHTML = "<b>📄 " + esc(name) + '</b><button type="button" id="rm" aria-label="إزالة الملف">×</button><div id="quick"></div>';
+  $("rm").onclick = () => { pending = null; p.innerHTML = ""; };
+  FQUICK.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.className = "q"; b.textContent = t; b.onclick = () => sendMsg(t); $("quick").appendChild(b); });
+}
+
+// ===== الأصوات =====
+let curSrc = null, actx = null, voiceList = [], liveOn = false, liveRec = null, liveGot = false, torchOn = false;
+const GV = [["Kore", "كوري · حازمة"], ["Puck", "باك · مرحة"], ["Charon", "شارون · إخبارية"], ["Fenrir", "فينرير · حماسية"], ["Aoede", "أويدي · خفيفة"], ["Zephyr", "زفير · مشرقة"]];
+function ctx() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)({sampleRate: 24000}); if (actx.state === "suspended") actx.resume(); return actx; }
+function stopSay() { try { speechSynthesis.cancel(); } catch (e) {} if (curSrc) { try { curSrc.onended = null; curSrc.stop(); } catch (e) {} curSrc = null; } }
+const cleanTxt = t => t.replace(/```[\s\S]*?```/g, " ").replace(/[*#`_>\[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, 1200);
+function loadVoices() { try { voiceList = speechSynthesis.getVoices(); } catch (e) {} }
+try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
+function sayDevice(t) {
+  return new Promise(res => {
+    const parts = t.match(/[^.!؟?\n]+[.!؟?]?/g) || [t]; let i = 0;
+    const ar = /[\u0600-\u06FF]/.test(t);
+    const next = () => {
+      if (i >= parts.length) return res();
+      const u = new SpeechSynthesisUtterance(parts[i++].trim() || " ");
+      u.lang = ar ? "ar-SA" : "en-US";
+      const nm = lsGet("chla_dv");
+      const v = voiceList.find(x => x.name === nm) || voiceList.find(x => x.lang.toLowerCase().startsWith(ar ? "ar" : "en"));
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = Number(lsGet("chla_rate")) || 1;
+      u.onend = u.onerror = next; speechSynthesis.speak(u);
+    };
+    next();
+  });
+}
+async function sayGemini(t, voice) {
+  const key = getKey(), headers = {"Content-Type": "application/json"};
+  let url = WORKER_URL.replace(/\/$/, "") + "/tts";
+  if (key) { url = GEMB + TTS_MODEL + ":generateContent"; headers["x-goog-api-key"] = key; }
+  else if (!WORKER_URL || !allowed()) throw new Error("no tts");
+  const r = await fetch(url, {method: "POST", headers, body: JSON.stringify({contents: [{parts: [{text: t}]}], generationConfig: {responseModalities: ["AUDIO"], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: voice}}}}})});
+  if (!r.ok) throw new Error("tts " + r.status);
+  const j = await r.json(), bin = atob(j.candidates[0].content.parts[0].inlineData.data), n = bin.length >> 1;
+  const c = ctx(), buf = c.createBuffer(1, n, 24000), ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v >= 32768) v -= 65536; ch[i] = v / 32768; }
+  return new Promise(res => { const s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.onended = () => { curSrc = null; res(); }; curSrc = s; s.start(); });
+}
+async function say(text) {
+  stopSay(); const t = cleanTxt(text); if (!t) return;
+  const v = lsGet("chla_voice");
+  if (v) { try { await sayGemini(t, v); return; } catch (e) {} }
+  await sayDevice(t);
+}
+function fillVoices() {
+  loadVoices(); const sel = $("vsel"); sel.innerHTML = "";
+  const add = (v, l) => { const o = document.createElement("option"); o.value = v; o.textContent = l; sel.appendChild(o); };
+  add("", "صوت الجهاز (تلقائي)");
+  voiceList.filter(v => v.lang.toLowerCase().startsWith("ar")).forEach(v => add("d:" + v.name, "📱 " + v.name));
+  GV.forEach(g => add("g:" + g[0], "✨ " + g[1]));
+  sel.value = lsGet("chla_voice") ? "g:" + lsGet("chla_voice") : lsGet("chla_dv") ? "d:" + lsGet("chla_dv") : "";
+  $("vrate").value = lsGet("chla_rate") || 1; $("vauto").checked = lsGet("chla_auto") === "1";
+}
+$("cfg").addEventListener("click", fillVoices);
+$("vsel").onchange = () => { const v = $("vsel").value; setLs("chla_voice", v.startsWith("g:") ? v.slice(2) : ""); setLs("chla_dv", v.startsWith("d:") ? v.slice(2) : ""); };
+$("vrate").onchange = () => setLs("chla_rate", $("vrate").value);
+$("vauto").onchange = () => setLs("chla_auto", $("vauto").checked ? "1" : "0");
+$("vtest").onclick = () => { ctx(); say("مرحباً، أنا louai ai. هذا هو صوتي، هل يعجبك؟"); };
+
+// ===== المحادثة الصوتية الحية =====
+function liveSt(t, l) { $("liveSt").textContent = t; $("live").classList.toggle("listen", !!l); }
+function listen() {
+  if (!liveOn || !SR) return;
+  liveGot = false; liveSt("أستمع إليك...", true);
+  const r = new SR(); r.lang = vlang(); r.interimResults = false; liveRec = r;
+  r.onresult = e => { liveGot = true; const t = e.results[0][0].transcript; $("liveTx").textContent = "«" + t + "»"; reply(t); };
+  r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { liveOn = false; liveSt("الميكروفون غير مسموح. اضغط 🔒 بجانب الرابط وفعّل الميكروفون.", false); } };
+  r.onend = () => { if (liveOn && !liveGot && !busy) setTimeout(listen, 400); };
+  try { r.start(); } catch (e) {}
+}
+async function reply(t) {
+  liveSt("أفكر...", false);
+  await sendMsg(t);
+  const c = cur(), m = c && c.msgs[c.msgs.length - 1];
+  if (liveOn && m && m.role === "model") { liveSt("أتحدث...", false); await say(m.parts.map(p => p.text || "").join("")); }
+  else if (liveOn) liveSt("تعذّر الرد. تحدّث مرة أخرى.", false);
+  if (liveOn) listen();
+}
+function liveStart() { if (!SR) { addErr("هذا المتصفح لا يدعم التعرف على الصوت."); return; } ctx(); liveOn = true; $("live").hidden = false; listen(); }
+function liveStop() { liveOn = false; stopSay(); try { liveRec && liveRec.abort(); } catch (e) {} $("live").hidden = true; }
+if (!SR) $("liveBtn").hidden = true;
+$("liveBtn").onclick = liveStart; $("liveClose").onclick = liveStop;
+$("liveOrb").onclick = () => { stopSay(); try { liveRec && liveRec.abort(); } catch (e) {} liveOn = true; setTimeout(listen, 150); };
+
+// ===== الكاميرا: فلاش وتقريب =====
+$("camTorch").onclick = async () => {
+  const tr = stream && stream.getVideoTracks()[0]; if (!tr) return;
+  torchOn = !torchOn;
+  try { await tr.applyConstraints({advanced: [{torch: torchOn}]}); $("camTorch").textContent = torchOn ? "🔦" : "💡"; } catch (e) {}
+};
+$("camZoom").oninput = () => { const tr = stream && stream.getVideoTracks()[0]; if (tr) tr.applyConstraints({advanced: [{zoom: Number($("camZoom").value)}]}).catch(() => {}); };
+
+// ===== فحص الأذونات =====
+$("permChk").onclick = async () => {
+  const out = $("permOut"); out.textContent = "جارٍ الفحص..."; const res = [];
+  for (const [c, n] of [[{video: true}, "الكاميرا"], [{audio: true}, "الميكروفون"]]) {
+    try { const st = await navigator.mediaDevices.getUserMedia(c); st.getTracks().forEach(t => t.stop()); res.push("✅ " + n + ": يعمل"); }
+    catch (e) { res.push("❌ " + n + ": " + (e.name === "NotAllowedError" ? "غير مسموح. اضغط 🔒 بجانب الرابط ثم الأذونات وفعّله" : e.name === "NotFoundError" ? "غير موجود" : "تعذّر التشغيل")); }
+  }
+  out.textContent = res.join("\n");
+};
+
+// ===== التطبيقات السريعة والإرسال =====
+const APPS = [["واتساب", "https://wa.me/"], ["تيليغرام", "https://t.me/"], ["يوتيوب", "https://m.youtube.com/"], ["الخرائط", "https://maps.google.com/"], ["البريد", "mailto:"], ["الهاتف", "tel:"], ["الرسائل", "sms:"]];
+function openApps(text) {
+  const g = $("appGrid"); g.innerHTML = "";
+  const add = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = label; b.onclick = fn; g.appendChild(b); };
+  const go = u => { if (/^https?:/.test(u)) window.open(u, "_blank"); else location.href = u; };
+  if (text) {
+    const q = encodeURIComponent(text + "\n— louai ai");
+    g.insertAdjacentHTML("beforeend", "<p>أرسل هذا الرد عبر:</p>");
+    add("واتساب", () => go("https://wa.me/?text=" + q));
+    add("تيليغرام", () => go("https://t.me/share/url?url=%20&text=" + q));
+    add("رسالة SMS", () => go("sms:?&body=" + q));
+    add("البريد", () => go("mailto:?subject=louai%20ai&body=" + q));
+    if (navigator.share) add("المزيد (كل التطبيقات)", () => navigator.share({text}).catch(() => {}));
+    add("نسخ", () => navigator.clipboard.writeText(text).catch(() => {}));
+  } else { g.insertAdjacentHTML("beforeend", "<p>افتح تطبيقاً (يفتح التطبيق إن كان مثبتاً، وإلا موقعه):</p>"); APPS.forEach(a => add(a[0], () => go(a[1]))); }
+  $("apps").showModal();
+}
+$("appsBtn").onclick = () => { document.body.classList.remove("open"); openApps(); };
+$("appsClose").onclick = () => $("apps").close();
+
+refreshBar();
+{ const q = location.search; if (q.includes("live=1")) setTimeout(liveStart, 500); else if (q.includes("cam=1")) setTimeout(() => $("cam").click(), 300); else if (q.includes("studio=1")) openOv("studio"); }
+
 render();
+
+// ===== بطاقة مشاركة كصورة =====
+function shareCard(text) {
+  const W = 1080, H = 1350, cv = mk(W, H), x = cv.getContext("2d");
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#1b1448"); g.addColorStop(1, "#0a2a4a");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = "rgba(139,108,255,.35)"; x.beginPath(); x.arc(W, 0, 420, 0, 7); x.fill();
+  x.direction = "rtl"; x.textAlign = "right"; x.fillStyle = "#fff";
+  x.font = "bold 46px 'Readex Pro', Tajawal, sans-serif"; x.fillText("louai ai ✦", W - 70, 110);
+  x.font = "36px 'Readex Pro', Tajawal, sans-serif"; x.fillStyle = "#eef0ff";
+  const lines = []; let line = "";
+  for (const w of cleanTxt(text).split(/\s+/)) { const t = line ? line + " " + w : w; if (x.measureText(t).width > W - 140) { lines.push(line); line = w; } else line = t; }
+  lines.push(line);
+  lines.slice(0, 20).forEach((l, i) => x.fillText(l, W - 70, 230 + i * 58));
+  if (lines.length > 20) x.fillText("…", W - 70, 230 + 20 * 58);
+  x.fillStyle = "#9ca3cc"; x.textAlign = "center"; x.font = "30px sans-serif"; x.fillText("chlouaicell.github.io/Chlaa", W / 2, H - 60);
+  cv.toBlob(async b => {
+    const f = new File([b], "louai-ai.png", {type: "image/png"});
+    try { if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f]}); return; } } catch (e) {}
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "louai-ai.png"; a.click();
+  });
+}
+
+// ===== رسالة صوتية يفهمها Gemini مباشرة (أدق مع اللهجات) =====
+let recA = null, recChunks = [], recTimer = null;
+async function toWav(blob) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close();
+  const rate = 16000, len = Math.floor(buf.duration * rate), off = new OfflineAudioContext(1, len, rate);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  const out = (await off.startRendering()).getChannelData(0);
+  const dv = new DataView(new ArrayBuffer(44 + len * 2)), w = (o, t) => [...t].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); dv.setUint32(4, 36 + len * 2, true); w(8, "WAVEfmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, len * 2, true);
+  for (let i = 0; i < len; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, out[i])) * 32767, true);
+  let bin = ""; const u = new Uint8Array(dv.buffer); for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+  return btoa(bin);
+}
+$("recBtn").onclick = async () => {
+  if (recA) { recA.stop(); return; }
+  if (busy) return;
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({audio: true});
+    recChunks = []; recA = new MediaRecorder(st);
+    recA.ondataavailable = e => recChunks.push(e.data);
+    recA.onstop = async () => {
+      st.getTracks().forEach(t => t.stop()); clearTimeout(recTimer); recA = null;
+      $("recBtn").textContent = "🎙 رسالة صوتية"; $("recBtn").classList.remove("on");
+      try { pending = {mimeType: "audio/wav", data: await toWav(new Blob(recChunks))}; sendMsg("🎙 استمع إلى هذا التسجيل الصوتي وأجب عنه."); }
+      catch (e) { addErr("تعذّر معالجة التسجيل. جرّب مرة أخرى."); }
+    };
+    recA.start(); $("recBtn").textContent = "⏹ إيقاف وإرسال"; $("recBtn").classList.add("on");
+    recTimer = setTimeout(() => recA && recA.stop(), 60000);
+  } catch (e) { addErr("لم يُسمح باستخدام الميكروفون. فعّله من إعدادات الموقع."); }
+};
+
+// ===== محرر الفيديو =====
+let vdURL = null, vdF = "none";
+const VF = {none: "none", grayscale: "grayscale(1)", sepia: "sepia(.9)", warm: "hue-rotate(-15deg) saturate(1.3)", bright: "brightness(1.2) contrast(1.1) saturate(1.2)"};
+const vdInfo = () => { $("vdInfo").textContent = "المقطع المحدد: " + (+$("vdE").value - +$("vdS").value).toFixed(1) + " ثانية"; };
+$("openVideo").onclick = () => openOv("video");
+$("vdClose").onclick = () => { $("vdV").pause(); $("video").hidden = true; };
+$("vdPick").onclick = () => $("vdFile").click();
+$("vdFile").onchange = () => {
+  const f = $("vdFile").files[0]; if (!f) return;
+  if (vdURL) URL.revokeObjectURL(vdURL); vdURL = URL.createObjectURL(f);
+  const v = $("vdV"); v.src = vdURL;
+  v.onloadedmetadata = () => { const d = v.duration; $("vdS").max = d; $("vdE").max = d; $("vdS").value = 0; $("vdE").value = d; vdInfo(); };
+  $("vdFile").value = "";
+};
+["vdS", "vdE"].forEach(i => $(i).oninput = () => { vdInfo(); if (i === "vdS") $("vdV").currentTime = +$("vdS").value; });
+document.querySelectorAll("#vdCtl [data-v]").forEach(b => b.onclick = () => { vdF = b.dataset.v; $("vdV").style.filter = VF[vdF] === "none" ? "" : VF[vdF]; });
+$("vdExp").onclick = async () => {
+  const v = $("vdV"); if (!v.src || !window.MediaRecorder) return;
+  const s = +$("vdS").value, e = +$("vdE").value; if (e - s < .5) return;
+  const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)), cv = mk(Math.round(v.videoWidth * k) & ~1, Math.round(v.videoHeight * k) & ~1), x = cv.getContext("2d");
+  const out = cv.captureStream(30);
+  try { if (v.captureStream) v.captureStream().getAudioTracks().forEach(t => out.addTrack(t)); } catch (er) {}
+  const mt = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
+  const rc = new MediaRecorder(out, mt ? {mimeType: mt} : {}), ch = []; rc.ondataavailable = ev => ch.push(ev.data);
+  const done = new Promise(r => { rc.onstop = r; });
+  v.pause(); v.currentTime = s; await new Promise(r => { v.onseeked = r; }); v.onseeked = null; v.controls = false;
+  rc.start(); await v.play();
+  const draw = () => {
+    if (v.currentTime >= e || v.ended) { rc.stop(); v.pause(); return; }
+    x.filter = VF[vdF] === "none" ? "none" : VF[vdF]; x.drawImage(v, 0, 0, cv.width, cv.height);
+    $("vdExp").textContent = "جارٍ التصدير " + Math.round((v.currentTime - s) / (e - s) * 100) + "%"; requestAnimationFrame(draw);
+  };
+  draw(); await done; v.controls = true; $("vdExp").textContent = "تصدير";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(ch, {type: "video/webm"})); a.download = "louai-video.webm"; a.click();
+};
+$("vdAI").onclick = async () => {
+  const v = $("vdV"); if (!v.src) return; const b = $("vdAI"); b.textContent = "جارٍ التحليل...";
+  const s = +$("vdS").value, e = +$("vdE").value, parts = [];
+  try {
+    for (let i = 0; i < 6; i++) {
+      v.currentTime = s + (e - s) * (i + .5) / 6; await new Promise(r => { v.onseeked = r; }); v.onseeked = null;
+      const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)), c = mk(Math.round(v.videoWidth * k), Math.round(v.videoHeight * k));
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      parts.push({inlineData: {mimeType: "image/jpeg", data: c.toDataURL("image/jpeg", .7).split(",")[1]}});
+    }
+    parts.push({text: "هذه لقطات مرتبة زمنياً من فيديو. اشرح ما يحدث فيه باختصار، ثم اقترح 3 تعديلات لتحسينه."});
+    $("vdInfo").textContent = await callGemini([{role: "user", parts}], "أنت محرر فيديو محترف. أجب بالعربية بإيجاز.");
+  } catch (er) { $("vdInfo").textContent = friendly(er); }
+  b.textContent = "✨ حلّل بالذكاء الاصطناعي";
+};
+
+// ===== ترحيب أول مرة =====
+$("welOk").onclick = () => { try { localStorage.setItem("louai_seen", "1"); } catch (e) {} $("welcome").close(); };
+if (!lsGet("louai_seen") && !location.search) $("welcome").showModal();
 </script>
 </body>
 </html>

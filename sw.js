@@ -1,5 +1,5 @@
 // يجلب النسخة الأحدث أولاً، ويستقبل المشاركة من تطبيقات الهاتف
-var CACHE = "chla-v2";
+var CACHE = "louai-v3";
 self.addEventListener("install", function(e){ self.skipWaiting(); });
 self.addEventListener("activate", function(e){ e.waitUntil(self.clients.claim()); });
 self.addEventListener("fetch", function(e){
